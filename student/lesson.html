@@ -1,0 +1,1551 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>任务练习 · 听说课堂</title>
+<link rel="stylesheet" href="../assets/css/app.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/pages.css">
+<link rel="stylesheet" href="../assets/css/glass.css">
+<link rel="stylesheet" href="../assets/css/motion.css">
+<link rel="stylesheet" href="../assets/css/mobile.css">
+</head>
+<body data-role="student" data-active="courses" data-bg="lesson" data-base="../"
+      data-page="任务练习" data-sub="">
+
+<div id="bg"></div>
+<div class="app">
+  <aside id="sidebar"></aside>
+  <div class="app__main">
+    <header id="topbar"></header>
+
+    <main class="content content--with-bar">
+      <div class="row row--wrap" style="gap:10px;margin-bottom:14px">
+        <a class="btn btn--sm btn--quiet" id="backMap">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"
+               stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H6M11 6.5 5.5 12 11 17.5"/></svg>
+          单元地图
+        </a>
+        <span class="t-xs t-faint" id="courseLine"></span>
+        <span class="spacer"></span>
+        <span class="pill pill--mute">录音保存在本设备</span>
+      </div>
+
+      <!-- 顶部：重点 + 音频 + 分步条 -->
+      <section class="lesson-hero" data-reveal>
+        <div class="t-xs t-faint ls-wide" style="letter-spacing:.14em;margin-bottom:8px">本课重点提示</div>
+        <div class="t-m t-bold" id="focusTitle" style="margin-bottom:12px"></div>
+
+        <div class="audio" id="heroAudio" data-dur="38">
+          <button class="audio__play" aria-label="播放本课音频">
+            <svg class="i-play" viewBox="0 0 24 24" width="16" height="16"><path d="M8 5.5v13l11-6.5z"
+              fill="currentColor" stroke="none"/></svg>
+            <svg class="i-pause" viewBox="0 0 24 24" width="16" height="16"><path d="M8 5h3v14H8zM13 5h3v14h-3z"
+              fill="currentColor" stroke="none"/></svg>
+          </button>
+          <div class="audio__main">
+            <div class="audio__meta">
+              <span id="heroAudioLabel"></span>
+              <span class="pill pill--mute" style="height:18px;font-size:10px">示范音</span>
+            </div>
+            <div class="wave"></div>
+            <div class="audio__time"><span class="t-now">00:00</span><span class="t-all">00:38</span></div>
+          </div>
+          <div class="audio__tools">
+            <button class="tool" data-act="loop">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                   stroke-linejoin="round"><path d="M4 9V8a3 3 0 0 1 3-3h10l-2.5-2.5M20 15v1a3 3 0 0 1-3 3H7l2.5 2.5"/></svg>
+              循环
+            </button>
+            <button class="tool" data-act="slow">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                <circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+              慢速
+            </button>
+          </div>
+        </div>
+
+        <div class="lesson-hero__steps">
+          <span class="t-xs t-faint t-nowrap">分步练习条</span>
+          <div class="substeps" id="substeps"></div>
+        </div>
+      </section>
+
+      <!-- 六个任务 -->
+      <div class="tabs" id="tabs" style="margin:16px 0" data-start="voice">
+        <button class="tab is-active" data-tab="voice"><span class="tab__no">01</span>语音感知</button>
+        <button class="tab" data-tab="hanzi"><span class="tab__no">02</span>汉字认读</button>
+        <button class="tab" data-tab="words"><span class="tab__no">03</span>词语听辨</button>
+        <button class="tab" data-tab="sentence"><span class="tab__no">04</span>句子操练</button>
+        <button class="tab" data-tab="passage"><span class="tab__no">05</span>篇章听读</button>
+        <button class="tab" data-tab="social"><span class="tab__no">06</span>情景交际</button>
+      </div>
+
+      <div class="lesson-layout">
+        <div style="min-width:0" id="taskHost"></div>
+
+        <!-- 侧栏 -->
+        <aside class="side-stack">
+          <section class="panel">
+            <div class="panel__head"><div class="panel__title">达标条件</div></div>
+            <div class="panel__body" style="padding-top:12px">
+              <div class="check" id="condList"></div>
+              <div class="t-xs t-faint" style="margin-top:10px">本任务口语形式：<span id="spokenLine">跟读打分</span></div>
+              <div class="hr" style="margin:14px 0"></div>
+              <div class="meter"><span class="meter__label">本任务进度</span>
+                <div class="bar"><div class="bar__fill" id="sideBar"></div></div>
+                <span class="t-xs t-num" id="sidePct">0%</span>
+              </div>
+              <button class="btn btn--sm btn--quiet btn--block" id="resetTask" style="margin-top:12px">重置本任务记录</button>
+            </div>
+          </section>
+
+          <section class="panel" id="noteCard" style="cursor:pointer">
+            <div class="panel__head">
+              <div class="panel__title">教师批注</div>
+              <span class="spacer"></span>
+              <span class="pill pill--coral" id="noteTag">声调</span>
+            </div>
+            <div class="panel__body" style="padding-top:10px">
+              <div class="row" style="gap:9px;margin-bottom:10px">
+                <div class="avatar avatar--blue avatar--s" id="noteAvatar">注</div>
+                <div>
+                  <div class="t-xs t-bold" id="noteTeacher">暂无教师批注</div>
+                  <div class="t-xs t-faint" id="noteMeta"></div>
+                </div>
+              </div>
+              <p class="t-s t-dim" id="noteText" style="line-height:1.8">提交本课录音后，老师批阅后会在这里显示评语。</p>
+              <div class="t-xs t-teal" id="noteRead" style="margin-top:10px"></div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel__body" style="padding:16px 18px">
+              <div class="fold">
+                <button class="fold__head">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+                       stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/>
+                    <path d="M12 11v5.5"/><circle cx="12" cy="8.2" r=".9" fill="currentColor" stroke="none"/></svg>
+                  越南语提示 · gợi ý
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                       stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5 12 15l6-5.5"/></svg>
+                </button>
+                <div class="fold__body">
+                  <div class="fold__inner">
+                    <div class="fold__pad" id="viTip"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <footer id="foot"></footer>
+  </div>
+</div>
+
+<div class="actionbar">
+  <div>
+    <div class="t-xs t-faint">达标条件</div>
+    <div class="t-s t-bold" id="barStat">0 / 3 项已完成</div>
+  </div>
+  <span class="spacer"></span>
+  <a class="btn btn--ghost" id="backMapBar">返回单元地图</a>
+  <button class="btn btn--primary" id="submitBtn" data-magnet="3">
+    提交并判定达标
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"
+         stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6.5 18.5 12 13 17.5"/></svg>
+  </button>
+</div>
+
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/shell.js?v=6"></script>
+<script src="../assets/js/motion.js"></script>
+<script src="../assets/js/ui.js?v=6"></script>
+<script src="../assets/js/i18n.js"></script>
+<script>
+APP.boot(function () {
+  const D = APP.data;
+  const course = APP.course.get();
+  let C = APP.course.content(course);
+  let hasRealNote = false;
+  /* 教材生成的课程不含演示模板的全部字段，这里补齐安全默认值，避免整页中断 */
+  const isGenerated = !(C && C.audio && C.note && C.voice && C.voice.repeat &&
+    C.words && C.words.confusing && C.sentence && C.sentence.build && C.social && C.social.picture);
+  if (isGenerated) {
+    C = C || {};
+    C.passage = C.passage || {};
+    C.passage.title = C.passage.title || course.name;
+    C.passage.sentences = (C.passage.sentences || []).map(function (s) {
+      return typeof s === 'string' ? { t: s, d: 2 } : { t: s.t || '', d: s.d || 2 };
+    });
+    C.passage.textHtml = C.passage.textHtml || '';
+    C.passage.keywords = C.passage.keywords || [];
+    C.passage.judge = C.passage.judge || [];
+    C.passage.dur = C.passage.dur || 30;
+    C.passage.meta = C.passage.meta || '整篇音频';
+    C.focusTitle = C.focusTitle || C.passage.title;
+    C.audio = C.audio || { label: '本课示范音频', dur: C.passage.dur };
+    C.note = C.note || {};
+    C.voice = C.voice || {};
+    C.voice.tone = C.voice.tone || { meta: '声调认读', dur: 6, options: [] };
+    C.voice.tone.options = (C.voice.tone.options || []).map(function (o) {
+      o.path = o.path || '';
+      return o;
+    });
+    C.voice.tone.tip = C.voice.tone.tip || '';
+    C.voice.tone.vi = C.voice.tone.vi || '';
+    C.voice.air = C.voice.air || { meta: '声调认读', dur: 6, options: [] };
+    C.voice.air.options = (C.voice.air.options || []).map(function (o) {
+      o.air = o.air || '';
+      return o;
+    });
+    C.voice.repeat = C.voice.repeat || {
+      word: (C.passage.keywords || [])[0] || '词语',
+      toneName: '声调', badge: '跟读',
+      path: 'M12 18 C 90 18, 210 18, 288 18',
+      recLabel: '按住跟读', recTip: ''
+    };
+    C.hanzi = C.hanzi || {};
+    C.hanzi.pairs = C.hanzi.pairs || [];
+    C.hanzi.pick = C.hanzi.pick || { meta: '听音选字', dur: 5, options: [] };
+    C.hanzi.pick.options = C.hanzi.pick.options || [];
+    C.hanzi.pick.vi = C.hanzi.pick.vi || '';
+    C.hanzi.recLabel = C.hanzi.recLabel || '按住跟读本课生词';
+    C.hanzi.recTip = C.hanzi.recTip || '';
+    C.words = C.words || {};
+    C.words.family = C.words.family || {
+      meta: '听词归类', dur: 6, prompt: '选出本课出现过的词语', options: []
+    };
+    C.words.family.options = (C.words.family.options || []).map(function (o) {
+      return { key: o.key, w: o.text || o.w || '', right: o.right };
+    });
+    C.words.family.dur = C.words.family.dur || 6;
+    C.words.family.prompt = C.words.family.prompt || '选出本课出现过的词语';
+    C.words.cloze = C.words.cloze || {
+      meta: '听句补词', dur: 6, sentence: '', options: [], recLabel: '跟读整句'
+    };
+    C.words.cloze.options = C.words.cloze.options || [];
+    C.words.cloze.dur = C.words.cloze.dur || 6;
+    C.words.cloze.recLabel = C.words.cloze.recLabel || '跟读整句';
+    C.words.confusing = C.words.confusing || {
+      meta: '近义 / 易混词听辨', dur: 6, sentence: '', options: [],
+      tip: { text: '', em: '' }
+    };
+    C.words.confusing.options = C.words.confusing.options || [];
+    C.words.confusing.dur = C.words.confusing.dur || 6;
+    C.words.confusing.tip = C.words.confusing.tip || { text: '', em: '' };
+    C.sentence = C.sentence || {};
+    C.sentence.pick = C.sentence.pick || { meta: '听句选义', dur: 6, options: [] };
+    C.sentence.pick.options = C.sentence.pick.options || [];
+    C.sentence.pick.dur = C.sentence.pick.dur || 6;
+    C.sentence.build = C.sentence.build || { answer: [], blocks: [], tip: { text: '', em: '' } };
+    C.sentence.order = C.sentence.order || {
+      meta: '语序对比听辨', dur: 6, options: [], a: '', b: '', note: ''
+    };
+    C.sentence.order.options = C.sentence.order.options || [];
+    C.sentence.order.dur = C.sentence.order.dur || 6;
+    C.sentence.quick = C.sentence.quick || { meta: '听问即答', dur: 6, answers: [], recLabel: '按住回答' };
+    C.sentence.quick.answers = C.sentence.quick.answers || [];
+    C.sentence.quick.dur = C.sentence.quick.dur || 6;
+    C.sentence.quick.recLabel = C.sentence.quick.recLabel || '按住回答';
+    C.social = C.social || {};
+    C.social.name = C.social.name || course.name;
+    C.social.goal = C.social.goal || '';
+    C.social.role = C.social.role || '';
+    C.social.kw = C.social.kw || [];
+    C.social.turns = C.social.turns || [];
+    C.social.picture = C.social.picture || { title: '看图口述', meta: '' };
+  }
+  APP.course.setCurrent(course.id);
+  document.title = C.social.name + ' · ' + course.name + ' · 听说课堂';
+  document.body.dataset.page = course.name;
+  document.body.dataset.sub = '任务练习';
+  const BASE = '../';
+  const mapHref = APP.course.href('map.html', course.id);
+
+  /* 每个任务的达标项 —— 只有本任务的项全部完成，提交才会判定通过 */
+  const REQ = {
+    voice: [
+      { item: 'tone', label: '听音辨调答对', miss: '在「听音辨调」里选出正确声调' },
+      { item: 'air', label: '送气音对比答对', miss: '在「送气音对比听辨」里选对' },
+      { item: 'record', label: '跟读录音至少 1 段', miss: '按住「按住跟读」录一段，松开即提交' }
+    ],
+    hanzi: [
+      { item: 'flip', label: '汉字—拼音配对全部完成', miss: '把 6 组翻牌全部配对成功' },
+      { item: 'pick', label: '听音选字答对', miss: '在「听音选字」里选出正确汉字' },
+      { item: 'record', label: '生字跟读录音', miss: '按住「按住跟读本课生词」录一段' }
+    ],
+    words: [
+      { item: 'family', label: '听词归类正确', miss: '在「听词归类」里选出全部同类词' },
+      { item: 'confusing', label: '近义词听辨答对', miss: '在「近义 / 易混词听辨」里选对' },
+      { item: 'cloze', label: '听句补词答对', miss: '在「听句补词」里选对被连读掉的词' },
+      { item: 'record', label: '整句跟读录音', miss: '按住「跟读整句」录一段' }
+    ],
+    sentence: [
+      { item: 'pick', label: '听句选义答对', miss: '在「听句选义」里选出正确含义' },
+      { item: 'build', label: '词块组句语序正确', miss: '把词块排成正确语序并检查' },
+      { item: 'order', label: '语序对比听辨答对', miss: '在「语序对比听辨」里选出差别' },
+      { item: 'record', label: '听问即答录音', miss: '按住「按住回答」录一段应答' }
+    ],
+    passage: [
+      { item: 'judge', label: '听力判断三题全对', miss: '三题都答对后自动记录' },
+      { item: 'shadow', label: '影子跟读录音', miss: '按住「跟着播，延迟半句说」录一段' },
+      { item: 'retell', label: '听后改述录音', miss: '按住「按住改述」录一段' },
+      { item: 'unlock', label: '解锁全文对照', miss: '判断题全对或点「我已说完，直接解锁」' }
+    ],
+    social: [
+      { item: 'record', label: '逐轮应答录音', miss: '按住「按住应答」至少录一段' },
+      { item: 'stars', label: '完成星级自评', miss: '在右侧点一下星级完成自评' }
+    ]
+  };
+
+  let currentKey = 'voice';
+
+  /* ---------------- 顶部信息 ---------------- */
+  document.getElementById('backMap').href = mapHref;
+  document.getElementById('backMapBar').href = mapHref;
+  document.getElementById('courseLine').textContent = course.name + '《' + C.passage.title + '》';
+  document.getElementById('focusTitle').textContent = C.focusTitle;
+  document.getElementById('heroAudioLabel').textContent = C.audio.label;
+  const hero = document.getElementById('heroAudio');
+  hero.dataset.dur = C.audio.dur;
+  hero.dataset.text = C.passage.sentences.map(function (s) { return s.t; }).join(' ');
+  hero.querySelector('.t-all').textContent = '00:' + String(C.audio.dur).padStart(2, '0');
+
+  /* 教师批注：只展示后端真实批阅记录，不再使用课程里的示例批语 */
+  function showEmptyNote() {
+    document.getElementById('noteTag').textContent = '待批阅';
+    document.getElementById('noteAvatar').textContent = '注';
+    document.getElementById('noteTeacher').textContent = '暂无教师批注';
+    document.getElementById('noteMeta').textContent = '';
+    document.getElementById('noteText').textContent = '提交本课录音后，老师批阅后会在这里显示评语。';
+    document.getElementById('noteRead').textContent = '';
+  }
+  showEmptyNote();
+  if (APP.api && APP.api.loadMyRecordings) {
+    APP.api.loadMyRecordings(course.id).then(function (res) {
+      const reviewed = (res.recordings || []).filter(function (r) {
+        return r.status === 'reviewed' && r.comment;
+      })[0];
+      if (!reviewed) return;
+      hasRealNote = true;
+      const teacher = reviewed.teacher_name || '教师';
+      document.getElementById('noteTag').textContent = (reviewed.error_types || [])[0] || '批阅';
+      document.getElementById('noteAvatar').textContent = teacher.slice(-1);
+      document.getElementById('noteTeacher').textContent = teacher;
+      document.getElementById('noteMeta').textContent =
+        (reviewed.task_title || '') + ' · ' +
+        (reviewed.comment_at ? new Date(reviewed.comment_at).toLocaleString('zh-CN') : '');
+      document.getElementById('noteText').textContent = reviewed.comment;
+      document.getElementById('noteRead').textContent = '点击标记为已读';
+    }).catch(function () {});
+  }
+  document.getElementById('viTip').innerHTML =
+    C.voice.tone.tip + '<br><br><span class="t-faint">' + C.voice.tone.vi + '</span>';
+
+  document.getElementById('spokenLine').textContent =
+    (D.sections.filter(function (s) { return s.key === 'voice'; })[0] || {}).spoken || '跟读打分';
+
+  /* ---------------- 通用片段 ---------------- */
+  function escAttr(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+      .replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  /* 取选项里的正确项 */
+  function rightOpt(list) { return (list || []).filter(function (o) { return o.right; })[0]; }
+  /* 把句子里的 ______ 占位替换成正确答案，供音频朗读；
+     正确答案是「如果 / 就」这类斜杠分隔的多词时，按空位顺序逐个填入 */
+  function fillSentence(s, list) {
+    const r = rightOpt(list);
+    let text = String(s || '');
+    if (!text) return '';
+    const word = r ? (r.text || r.hz || r.w || '') : '';
+    const blanks = text.match(/_{2,}|＿{2,}/g) || [];
+    const parts = String(word).split(/[\/／]/).map(function (p) { return p.trim(); })
+      .filter(function (p) { return p; });
+    if (parts.length >= 2 && parts.length === blanks.length) {
+      let i = 0;
+      text = text.replace(/_{2,}|＿{2,}/g, function () { return parts[i++] || ''; });
+    } else {
+      text = text.replace(/_{2,}|＿{2,}/g, word);
+    }
+    return text.replace(/([\u4e00-\u9fff，。！？、；：])\s+(?=[\u4e00-\u9fff])/g, '$1').trim();
+  }
+
+  function audioBlock(meta, dur, tools) {
+    return `<button class="audio__play" aria-label="播放音频">
+        <svg class="i-play" viewBox="0 0 24 24" width="16" height="16"><path d="M8 5.5v13l11-6.5z"
+          fill="currentColor" stroke="none"/></svg>
+        <svg class="i-pause" viewBox="0 0 24 24" width="16" height="16"><path d="M8 5h3v14H8zM13 5h3v14h-3z"
+          fill="currentColor" stroke="none"/></svg>
+      </button>
+      <div class="audio__main">
+        <div class="audio__meta"><span>${meta}</span></div>
+        <div class="wave"></div>
+        <div class="audio__time"><span class="t-now">00:00</span><span class="t-all">00:${String(dur).padStart(2, '0')}</span></div>
+      </div>
+      <div class="audio__tools">${tools || ''}</div>`;
+  }
+
+  function recBlock(item, label, max, extra, std) {
+    const stdAttr = std ? ` data-std="${escAttr(std)}"` : '';
+    return `<button class="rec" data-rec data-item="${item}" data-max="${max || 30}"${stdAttr}>
+        <span class="rec__dot"></span>
+        <span class="rec__label">${label}</span>
+      </button>${extra || ''}`;
+  }
+
+  function optButtons(list, item) {
+    return list.map(function (o) {
+      const key = o.key || '';
+      return `<button class="opt" data-right="${o.right ? 1 : 0}">
+          <span class="opt__key">${key}</span>
+          <span style="flex:1">${o.text || o.hz || o.w || ''}</span>
+        </button>`;
+    }).join('');
+  }
+
+  /* ---------------- 六个任务模板 ---------------- */
+  function voicePanel() {
+    const v = C.voice;
+    const toneAns = rightOpt(v.tone.options);
+    const toneText = toneAns ? (toneAns.hz || toneAns.text || '') : v.tone.meta;
+    const airAns = rightOpt(v.air.options);
+    const airText = airAns ? (airAns.hz || airAns.text || '') : '';
+    const repeatStd = (v.repeat.word || '').split(/\s+/)[0] || v.repeat.word;
+    return `
+    <div class="panel task-panel is-shown" data-panel="voice">
+      <div class="task-block">
+        <div class="task-head">
+          <span class="task-no">01</span>
+          <div>
+            <div class="task-title">听音辨调</div>
+            <div class="task-hint">先听两遍再选择。答错只会给出听觉方向提示，不直接公布答案。</div>
+          </div>
+        </div>
+        <div class="audio" data-dur="${v.tone.dur}" data-text="${escAttr(toneText)}" style="margin-bottom:14px">
+          ${audioBlock(v.tone.meta, v.tone.dur, '<button class="tool" data-act="slow">慢速</button>')}
+        </div>
+        <div class="opt-grid opt-grid--4" data-quiz data-mode="instant" data-item="tone">
+          ${v.tone.options.map(function (o) {
+            return `<button class="opt" data-right="${o.right ? 1 : 0}" style="flex-direction:column;align-items:stretch;gap:8px">
+              <span class="row" style="gap:7px"><span class="opt__key">${o.key}</span><span class="t-xs t-faint">${o.tone}</span></span>
+              <svg class="tone-svg" viewBox="0 0 60 30"><path class="tone-path" d="${o.path}"/></svg>
+              <span class="t-m t-med">${o.hz}　<em class="t-xs t-faint" style="font-style:normal">${o.py}</em></span>
+            </button>`;
+          }).join('')}
+        </div>
+        <div class="fold hidden" data-hint style="margin-top:14px">
+          <div class="fold__pad" style="padding-top:12px">
+            <div class="vi-tip">
+              <span class="vi-tip__flag">提示</span>
+              <div class="vi-tip__text">${v.tone.tip}<em>${v.tone.vi}</em></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="task-block">
+        <div class="task-head">
+          <span class="task-no">02</span>
+          <div>
+            <div class="task-title">送气音对比听辨</div>
+            <div class="task-hint">听音频，选出你听到的读音；注意送气音 p、t、k、q、c、ch 与不送气音的区别。</div>
+          </div>
+        </div>
+        <div class="audio" data-dur="${v.air.dur}" data-text="${escAttr(airText)}">
+          ${audioBlock(v.air.meta, v.air.dur, '<button class="tool" data-act="loop">循环</button>')}
+        </div>
+        <div class="grid grid--2" data-quiz data-mode="instant" data-item="air" style="margin-top:14px;gap:10px">
+          ${v.air.options.map(function (o) {
+            return `<button class="opt" data-right="${o.right ? 1 : 0}">
+              <span class="opt__key">${o.key}</span>
+              <span style="flex:1">${o.text}　<em class="t-xs t-faint" style="font-style:normal">${o.hz}</em></span>
+              <span class="pill pill--mute">${o.air}</span>
+            </button>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="task-block">
+        <div class="task-head">
+          <span class="task-no">03</span>
+          <div>
+            <div class="task-title">跟读调形对比</div>
+            <div class="task-hint">对照标准调形跟读「${v.repeat.word}」，注意调型走向，不要拖尾音。</div>
+          </div>
+        </div>
+        <div class="card" style="padding:16px;background:rgba(255,255,255,.5)">
+          <div class="row row--between" style="margin-bottom:6px">
+            <span class="t-xs t-faint">${v.repeat.toneName} · 标准声调示意</span>
+            <span class="pill pill--teal">${v.repeat.badge}</span>
+          </div>
+          <svg class="tone-svg" viewBox="0 0 300 70" style="height:70px">
+            <line x1="0" y1="12" x2="300" y2="12" stroke="rgba(15,26,38,.06)"/>
+            <line x1="0" y1="35" x2="300" y2="35" stroke="rgba(15,26,38,.06)"/>
+            <line x1="0" y1="58" x2="300" y2="58" stroke="rgba(15,26,38,.06)"/>
+            <path class="tone-path tone-path--ref tone-path--draw" d="${v.repeat.path}"/>
+            <circle cx="12" cy="${(v.repeat.path.match(/^M12\s+(\d+)/) || [0, 18])[1]}" r="3.2" fill="#157f76"/>
+          </svg>
+          <div class="t-xs t-faint" style="margin-top:6px;text-align:center">标准声调示意（非你的录音，仅作教学参照；完成录音后可与标准音对比回听）</div>
+          <div class="row row--between" style="margin-top:12px">
+            ${recBlock('record', v.repeat.recLabel, 30, '', repeatStd)}
+            <span class="t-xs t-faint">${v.repeat.recTip}</span>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function hanziPanel() {
+    const h = C.hanzi;
+    const pickAns = rightOpt(h.pick.options);
+    const pickText = pickAns ? (pickAns.hz + '') : h.pick.meta;
+    const wordsStd = h.pairs.map(function (p) { return p.hz; }).join('、');
+    return `
+    <div class="panel task-panel hidden" data-panel="hanzi">
+      <div class="task-block">
+        <div class="task-head">
+          <span class="task-no">01</span>
+          <div>
+            <div class="task-title">翻牌配对（汉字 — 拼音）</div>
+            <div class="task-hint">翻开两张牌，配对成功会保留；已配对 <b data-flip-count>0</b> / ${h.pairs.length} 组。</div>
+          </div>
+        </div>
+        <div class="grid" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:10px" data-flip-board id="flipboard">
+        </div>
+      </div>
+
+      <div class="task-block">
+        <div class="task-head">
+          <span class="task-no">02</span>
+          <div>
+            <div class="task-title">听音选字</div>
+            <div class="task-hint">听音频，选出对应的汉字。</div>
+          </div>
+        </div>
+        <div class="audio" data-dur="${h.pick.dur}" data-text="${escAttr(pickText)}" style="margin-bottom:14px">
+          ${audioBlock(h.pick.meta, h.pick.dur)}
+        </div>
+        <div class="opt-grid opt-grid--4" data-quiz data-mode="instant" data-item="pick">
+          ${h.pick.options.map(function (o) {
+            return `<button class="opt" data-right="${o.right ? 1 : 0}"><span class="opt__key">${o.key}</span><span class="t-xl">${o.hz}</span></button>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="task-block">
+        <div class="task-head">
+          <span class="task-no">03</span>
+          <div>
+            <div class="task-title">汉越音差异提示 + 跟读</div>
+            <div class="task-hint">越南语汉越音与汉语读音并不完全对应，需要按汉语拼音重新记。</div>
+          </div>
+        </div>
+        <div class="vi-tip">
+          <span class="vi-tip__flag">VI</span>
+          <div class="vi-tip__text">${h.pick.vi}</div>
+        </div>
+        <div class="row row--between" style="margin-top:14px">
+          ${recBlock('record', h.recLabel, 30, '', wordsStd)}
+          <span class="t-xs t-faint">${h.recTip}</span>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function wordsPanel() {
+    const w = C.words;
+    const familyText = w.family.options.filter(function (o) { return o.right; })
+      .map(function (o) { return o.w || o.text || ''; }).filter(Boolean).join('、');
+    const confusingText = fillSentence(w.confusing.sentence, w.confusing.options);
+    const clozeText = fillSentence(w.cloze.sentence, w.cloze.options);
+    return `
+    <div class="panel task-panel hidden" data-panel="words">
+      <div class="task-block">
+        <div class="task-head">
+          <span class="task-no">01</span>
+          <div>
+            <div class="task-title">听词归类</div>
+            <div class="task-hint">听音频，选出你听到的词语（多选）；<b>播完才显示词形</b>，避免以读代听，错了可以重听。</div>
+          </div>
+        </div>
+        <div class="audio" data-dur="${w.family.dur}" data-text="${escAttr(familyText)}" style="margin-bottom:14px">
+          ${audioBlock(w.family.meta, w.family.dur)}
+        </div>
+        <div id="wfGate" style="border-radius:14px;padding:22px;text-align:center;background:rgba(15,26,38,.03);border:1px dashed var(--line-strong)">
+          <div class="t-s t-bold">词形在音频之后显示</div>
+          <p class="t-xs t-dim" style="margin-top:6px">先只听不看，避免以读代听</p>
+          <button class="btn btn--sm btn--primary" style="margin-top:10px" data-wf-reveal>听完了，显示词形</button>
+        </div>
+        <div id="wfBox" class="hidden">
+          <p class="t-s t-med" style="margin-bottom:10px">${w.family.prompt}</p>
+          <div class="row row--wrap" style="gap:8px" data-multiselect>
+            ${w.family.options.map(function (o) {
+              return `<button class="chip" data-ans="${o.right ? 1 : 0}" data-key="${escAttr(o.key || '')}">${o.w || o.text || o.hz || ''}</button>`;
+            }).join('')}
+          </div>
+          <div class="row" style="margin-top:14px;gap:10px">
+            <button class="btn btn--sm btn--primary" data-check-ms>检查归类</button>
+            <span class="t-xs t-faint" data-ms-result>已选 0 项</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="task-block">
+        <div class="task-head">
+          <span class="task-no">02</span>
+          <div>
+            <div class="task-title">近义 / 易混词听辨</div>
+            <div class="task-hint">听完整句子，选出空白处应填的词语；注意近义词的搭配差别。</div>
+          </div>
+        </div>
+        <div class="audio" data-dur="${w.confusing.dur}" data-text="${escAttr(confusingText)}" style="margin-bottom:14px">
+          ${audioBlock(w.confusing.meta, w.confusing.dur)}
+        </div>
+        <p class="t-m t-med" style="margin-bottom:12px">${w.confusing.sentence}</p>
+        <div class="opt-grid opt-grid--4" data-quiz data-mode="instant" data-item="confusing">
+          ${optButtons(w.confusing.options)}
+        </div>
+        <div class="vi-tip" style="margin-top:14px">
+          <span class="vi-tip__flag">VI</span>
+          <div class="vi-tip__text">${w.confusing.tip.text}<em>${w.confusing.tip.em}</em></div>
+        </div>
+      </div>
+
+      <div class="task-block">
+        <div class="task-head">
+          <span class="task-no">03</span>
+          <div>
+            <div class="task-title">听句补词</div>
+            <div class="task-hint">先听完整句，选出被弱读或连读掉的词，然后跟读整句。</div>
+          </div>
+        </div>
+        <div class="audio" data-dur="${w.cloze.dur}" data-text="${escAttr(clozeText)}" style="margin-bottom:14px">
+          ${audioBlock(w.cloze.meta, w.cloze.dur)}
+        </div>
+        <p class="t-m t-med" style="margin-bottom:12px">${w.cloze.sentence}</p>
+        <div class="opt-grid opt-grid--4" data-quiz data-mode="instant" data-item="cloze">
+          ${optButtons(w.cloze.options)}
+        </div>
+        <div class="row" style="margin-top:16px">
+          ${recBlock('record', w.cloze.recLabel, 30, '', clozeText)}
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function sentencePanel() {
+    const s = C.sentence;
+    const sPickAns = rightOpt(s.pick.options);
+    const pickText = sPickAns ? (sPickAns.text || sPickAns.hz || '') : s.pick.meta;
+    const orderText = (s.order.a || '') + ' ' + (s.order.b || '');
+    const quickText = s.quick.answers.map(function (a) {
+      return String(a || '').split('——')[0].replace(/^[①②③④⑤⑥]\s*/, '');
+    }).join(' ');
+    return `
+    <div class="panel task-panel hidden" data-panel="sentence">
+      <div class="task-block">
+        <div class="task-head">
+          <span class="task-no">01</span>
+          <div>
+            <div class="task-title">听句选义</div>
+            <div class="task-hint">同一句式三种意思，选出你听到的那一种。</div>
+          </div>
+        </div>
+        <div class="audio" data-dur="${s.pick.dur}" data-text="${escAttr(pickText)}" style="margin-bottom:14px">
+          ${audioBlock(s.pick.meta, s.pick.dur)}
+        </div>
+        <div class="stack-s" data-quiz data-mode="instant" data-item="pick">
+          ${optButtons(s.pick.options)}
+        </div>
+      </div>
+
+      <div class="task-block">
+        <div class="task-head">
+          <span class="task-no">02</span>
+          <div>
+            <div class="task-title">词块组句</div>
+            <div class="task-hint">点击词块组成一句话，注意<b>定语状语的位置</b>。</div>
+          </div>
+        </div>
+        <div data-builder data-answer="${s.build.answer.join(',')}">
+          <div class="blocks" data-slot style="margin-bottom:12px;min-height:56px"></div>
+          <div class="blocks" data-src style="background:transparent;border-color:transparent;padding-left:0">
+            ${s.build.blocks.map(function (w, i) {
+              return `<button class="block" data-i="${i + 1}" data-w="${w}">${w}</button>`;
+            }).join('')}
+          </div>
+          <div class="row" style="margin-top:14px;gap:10px">
+            <button class="btn btn--sm btn--primary" data-check-build>检查语序</button>
+            <button class="btn btn--sm btn--quiet" data-reset-build>重排</button>
+            <span class="t-xs t-faint" data-build-result></span>
+          </div>
+        </div>
+        <div class="vi-tip" style="margin-top:16px">
+          <span class="vi-tip__flag">VI</span>
+          <div class="vi-tip__text">${s.build.tip.text}<em>${s.build.tip.em}</em></div>
+        </div>
+      </div>
+
+      <div class="task-block">
+        <div class="task-head">
+          <span class="task-no">03</span>
+          <div>
+            <div class="task-title">语序对比听辨</div>
+            <div class="task-hint">一个移位句与原句连播，判断两句的差别在哪 —— 这是越南学生最常错的地方。</div>
+          </div>
+        </div>
+        <div class="audio" data-dur="${s.order.dur}" data-text="${escAttr(orderText)}" style="margin-bottom:14px">
+          ${audioBlock(s.order.meta, s.order.dur)}
+        </div>
+        <div class="stack-s" data-quiz data-mode="instant" data-item="order">
+          ${optButtons(s.order.options)}
+        </div>
+        <div class="fold" style="margin-top:14px">
+          <button class="fold__head">
+            看两句原文（听完再展开）
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5 12 15l6-5.5"/></svg>
+          </button>
+          <div class="fold__body"><div class="fold__inner"><div class="fold__pad">
+            原句：${s.order.a}<br>
+            移位句：${s.order.b}
+            <div class="t-xs t-faint" style="margin-top:8px">${s.order.note}</div>
+          </div></div></div>
+        </div>
+      </div>
+
+      <div class="task-block">
+        <div class="task-head">
+          <span class="task-no">04</span>
+          <div>
+            <div class="task-title">听问即答</div>
+            <div class="task-hint">只听问题、不显示文字，<b>5 秒内开口作答</b>，答完再显示参考答法。</div>
+          </div>
+        </div>
+        <div class="audio" data-dur="${s.quick.dur}" data-text="${escAttr(quickText)}" style="margin-bottom:14px">
+          ${audioBlock(s.quick.meta, s.quick.dur)}
+        </div>
+        <div class="row row--between" style="flex-wrap:wrap;gap:12px">
+          ${recBlock('record', s.quick.recLabel, 20)}
+          <span class="t-xs t-faint">第二遍重播计为提示 · 达标扣提示分</span>
+        </div>
+        <div class="fold" style="margin-top:14px">
+          <button class="fold__head">
+            答完再看参考答法
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5 12 15l6-5.5"/></svg>
+          </button>
+          <div class="fold__body"><div class="fold__inner"><div class="fold__pad">
+            ${s.quick.answers.join('<br>')}
+          </div></div></div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function passagePanel() {
+    const p = C.passage;
+    const passageText = p.sentences.map(function (s) { return s.t; }).join(' ');
+    return `
+    <div class="panel task-panel hidden" data-panel="passage">
+      <div class="task-block">
+        <div class="task-head">
+          <span class="task-no">01</span>
+          <div>
+            <div class="task-title">整篇音频 + 分句回放</div>
+            <div class="task-hint">先完整听一遍，再逐句回放听不懂的地方。</div>
+          </div>
+        </div>
+        <div class="audio" data-dur="${p.dur}" data-text="${escAttr(passageText)}">
+          ${audioBlock(p.meta, p.dur, '<button class="tool" data-act="slow">慢速</button>')}
+        </div>
+        <div class="stack-xs" style="margin-top:12px" id="sentList"></div>
+      </div>
+
+      <div class="task-block">
+        <div class="task-head">
+          <span class="task-no">02</span>
+          <div>
+            <div class="task-title">听力判断</div>
+            <div class="task-hint">根据音频判断对错。三题全对后，最后的全文对照才会解锁。</div>
+          </div>
+        </div>
+        <div class="stack-s" id="judgeList"></div>
+      </div>
+
+      <div class="task-block">
+        <div class="task-head">
+          <span class="task-no">03</span>
+          <div>
+            <div class="task-title">影子跟读</div>
+            <div class="task-hint">整段播放，<b>延迟半句跟读</b>，可切 0.8 倍速；这里不给文字稿，复盘时才看断点。</div>
+          </div>
+        </div>
+        <div class="audio" data-dur="${p.dur}" data-speed="slow" data-text="${escAttr(passageText)}">
+          ${audioBlock('整段音频 · 影子跟读', p.dur, '<button class="tool is-on" data-act="slow">0.8 倍速</button>')}
+        </div>
+        <div class="row row--between" style="margin-top:14px">
+          ${recBlock('shadow', '跟着播，延迟半句说', 60)}
+          <span class="t-xs t-faint">复盘时显示分句断点与跟丢位置</span>
+        </div>
+      </div>
+
+      <div class="task-block">
+        <div class="task-head">
+          <span class="task-no">04</span>
+          <div>
+            <div class="task-title">听后改述</div>
+            <div class="task-hint">听完用自己的话讲一遍，<b>允许换词换语序，但不能照读原文</b>。</div>
+          </div>
+        </div>
+        <div class="row row--wrap" style="gap:6px;margin-bottom:14px">
+          ${p.keywords.map(function (k) { return `<span class="pill pill--mute">${k}</span>`; }).join('')}
+        </div>
+        <div class="row row--between">
+          ${recBlock('retell', '按住改述', 30)}
+          <span class="t-xs t-faint">看信息点保留数与是否成句</span>
+        </div>
+      </div>
+
+      <div class="task-block">
+        <div class="task-head">
+          <span class="task-no">05</span>
+          <div>
+            <div class="task-title">全文文本对照</div>
+            <div class="task-hint">全部口语任务做完才解锁 —— 先听再说，最后才看。</div>
+          </div>
+        </div>
+        <div id="textLocked" style="border-radius:14px;padding:26px;text-align:center;background:rgba(15,26,38,.03);border:1px dashed var(--line-strong)">
+          <div class="empty__icon" style="margin:0 auto 10px">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"
+                 stroke-linecap="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          </div>
+          <div class="t-s t-bold">全文对照已锁定</div>
+          <p class="t-xs t-dim" style="margin-top:6px">完成判断题与两段录音后自动解锁</p>
+          <button class="btn btn--sm btn--primary" style="margin-top:12px" data-unlock>我已说完，直接解锁</button>
+        </div>
+        <div id="textBox" class="hidden">
+          <p class="passage">${p.textHtml}</p>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function socialPanel() {
+    const sc = C.social;
+    return `
+    <div class="panel task-panel hidden" data-panel="social">
+      <div class="task-block">
+        <div class="task-head">
+          <span class="task-no">01</span>
+          <div>
+            <div class="task-title">本课交际任务卡</div>
+            <div class="task-hint">只给关键词支架、不给完整句子；按课文情节设若干轮，每轮都要开口。</div>
+          </div>
+        </div>
+        <div class="grid grid--2" style="gap:10px;margin-bottom:14px">
+          <div class="edit-row"><span class="pill pill--sage">场景</span>
+            <span class="edit-row__text">${sc.name}</span></div>
+          <div class="edit-row"><span class="pill pill--sage">任务目标</span>
+            <span class="edit-row__text">${sc.goal}</span></div>
+          <div class="edit-row"><span class="pill pill--sage">角色</span>
+            <span class="edit-row__text">${sc.role}</span></div>
+          <div class="edit-row"><span class="pill pill--sage">关键词支架</span>
+            <span class="edit-row__text">${sc.kw.join(' / ')}</span></div>
+        </div>
+        <div class="row row--wrap" style="gap:8px;align-items:center">
+          <span class="t-xs t-faint">模式</span>
+          <div class="seg" data-mode-seg>
+            <button class="seg__item is-on" data-mode="ai">人机对话</button>
+            <button class="seg__item" data-mode="pair">双人课堂任务</button>
+          </div>
+          <span class="spacer"></span>
+          <a class="btn btn--sm" href="${APP.course.href('speaking.html', course.id)}">进入完整练习</a>
+        </div>
+      </div>
+
+      <div class="task-block">
+        <div class="task-head">
+          <span class="task-no">02</span>
+          <div>
+            <div class="task-title">逐轮应答</div>
+            <div class="task-hint">系统逐轮追问，每轮都要开口；这是「角色对话」形式。</div>
+          </div>
+        </div>
+        <div class="dialogue" style="margin-bottom:16px">
+          ${[sc.turns[0], sc.turns[1], sc.turns[2]].map(function (t, i) {
+            if (!t) return '';
+            if (t.who === 'other') {
+              return `<div class="turn">
+                <div class="avatar avatar--blue avatar--s">对</div>
+                <div>
+                  <div class="turn__bubble">${t.text}</div>
+                  <div class="turn__meta">系统角色 · 第 ${i + 1} 轮</div>
+                </div>
+              </div>`;
+            }
+            return `<div class="turn turn--me">
+              <div>
+                <div class="turn__bubble">${t.text}</div>
+                <div class="turn__meta">你</div>
+              </div>
+            </div>`;
+          }).join('')}
+          <div class="turn turn--me">
+            <div>
+              <div class="turn__bubble" style="background:rgba(255,255,255,.4);border:1px dashed var(--line-strong);color:var(--ink-3)">
+                轮到你了 —— 按住下面的按钮回答
+              </div>
+              <div class="turn__meta">你的回合 · 至少三轮</div>
+            </div>
+          </div>
+        </div>
+        <div class="row row--between" style="flex-wrap:wrap;gap:12px">
+          ${recBlock('record', '按住应答', 60)}
+          <div class="row" style="gap:8px">
+            <span class="t-xs t-faint">结束后自评</span>
+            <div class="stars" data-stars id="socialStars">
+              ${[1, 2, 3, 4, 5].map(function () {
+                return `<button class="star" aria-label="评分"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="m12 3.6 2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 17l-5.3 2.8 1.1-5.9L3.5 9.8l5.9-.8z"/></svg></button>`;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="task-block">
+        <div class="task-head">
+          <span class="task-no">03</span>
+          <div>
+            <div class="task-title">看图口述</div>
+            <div class="task-hint">准备 10 秒后连续说 30–60 秒，中途不打断、不提示。</div>
+          </div>
+        </div>
+        <div class="card" style="padding:14px;background:rgba(255,255,255,.5)">
+          <div class="row" style="gap:14px;align-items:center">
+            <div style="width:96px;height:72px;border-radius:12px;flex:none;
+                 background:linear-gradient(140deg,#dcc9ab,#a8c9bf);display:grid;place-items:center;
+                 color:#3c4a52;font-size:11px">任务卡图片</div>
+            <div style="flex:1;min-width:0">
+              <div class="t-s t-bold">${sc.picture.title}</div>
+              <div class="t-xs t-dim" style="margin-top:4px">${sc.picture.meta}</div>
+            </div>
+          </div>
+          <div class="row" style="margin-top:14px">
+            ${recBlock('record', '开始口述', 60)}
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  document.getElementById('taskHost').innerHTML =
+    voicePanel() + hanziPanel() + wordsPanel() + sentencePanel() + passagePanel() + socialPanel();
+
+  /* 教材生成的课程：把题库题目追加到对应任务面板，保证学生一定有题可做 */
+  if (isGenerated) {
+    Object.keys(REQ).forEach(function (k) {
+      REQ[k] = [{ item: 'practice', label: '随堂练习至少答对一题', miss: '在「随堂练习」里答对至少一道题' }];
+    });
+    refresh(currentKey);
+    if (APP.api && APP.api.loadQuiz) {
+      APP.api.loadQuiz(course.id).then(function (res) {
+        const groups = {};
+        ((res && res.questions) || []).forEach(function (q) {
+          (groups[q.task_key] = groups[q.task_key] || []).push(q);
+        });
+        Object.keys(groups).forEach(function (key) {
+          if (!/^[a-z_]+$/.test(key)) return;
+          const panel = document.querySelector('[data-panel="' + key + '"]');
+          if (!panel) return;
+
+          const wrap = document.createElement('div');
+          wrap.className = 'task-block';
+          wrap.setAttribute('data-practice', key);
+
+          const head = document.createElement('div');
+          head.className = 'task-head';
+          const no = document.createElement('span');
+          no.className = 'task-no';
+          no.textContent = '练';
+          const hd = document.createElement('div');
+          const title = document.createElement('div');
+          title.className = 'task-title';
+          title.textContent = '随堂练习';
+          const hint = document.createElement('div');
+          hint.className = 'task-hint';
+          hint.textContent = '根据本课教材自动生成，答对即记录';
+          hd.appendChild(title);
+          hd.appendChild(hint);
+          head.appendChild(no);
+          head.appendChild(hd);
+          wrap.appendChild(head);
+
+          const shown = groups[key].filter(function (q) { return q.type !== 'multi'; });
+          shown.forEach(function (q, i) {
+            const box = document.createElement('div');
+            box.style.margin = '14px 0';
+            const prompt = document.createElement('div');
+            prompt.className = 't-s t-med';
+            prompt.style.marginBottom = '8px';
+            prompt.textContent = (i + 1) + '. ' + (q.prompt || '');
+            box.appendChild(prompt);
+            /* 听力题必须能听到对应材料：优先题目独立音频，其次晓晓朗读 read_text */
+            if (q.needs_audio && (q.audio_url || q.read_text)) {
+              const play = document.createElement('button');
+              play.type = 'button';
+              play.className = q.audio_url ? 'btn btn--sm' : 'btn btn--sm btn--quiet';
+              play.style.margin = '2px 0 8px';
+              play.textContent = q.audio_url ? '▶ 播放本题音频' : '🔊 播放听力材料';
+              let player = null;
+              play.addEventListener('click', function () {
+                if (q.audio_url) {
+                  if (player) { player.pause(); player = null; }
+                  player = new Audio(q.audio_url);
+                  player.play().catch(function () {
+                    APP.ui.toast('浏览器阻止了自动播放，请再点一次', { icon: 'info' });
+                  });
+                } else if (APP.ui && APP.ui.speak) {
+                  APP.ui.speak(q.read_text || '');
+                }
+              });
+              box.appendChild(play);
+            }
+
+            const grid = document.createElement('div');
+            grid.className = 'opt-grid opt-grid--4';
+            grid.setAttribute('data-quiz', '');
+            grid.setAttribute('data-mode', 'instant');
+            (q.options || []).forEach(function (o) {
+              const btn = document.createElement('button');
+              btn.className = 'opt';
+              btn.setAttribute('data-right', o.right ? '1' : '0');
+              const keyEl = document.createElement('span');
+              keyEl.className = 'opt__key';
+              keyEl.textContent = o.key || '';
+              const txt = document.createElement('span');
+              txt.style.flex = '1';
+              txt.textContent = o.text || o.hz || '';
+              btn.appendChild(keyEl);
+              btn.appendChild(txt);
+              grid.appendChild(btn);
+            });
+            box.appendChild(grid);
+            wrap.appendChild(box);
+          });
+          if (!shown.length) return;
+          panel.appendChild(wrap);
+        });
+
+        const panel = document.querySelector('[data-panel="' + currentKey + '"]');
+        if (panel && !panel.querySelector('[data-practice]')) {
+          const tip = document.createElement('div');
+          tip.className = 'task-block';
+          tip.textContent = '本任务暂无自动生成题目，请按上方提示完成口语练习。';
+          panel.appendChild(tip);
+        }
+      }).catch(function () {});
+    }
+    document.addEventListener('quiz:answer', function (e) {
+      const d = e.detail || {};
+      if (!d.right || !d.group) return;
+      const host = d.group.closest('[data-practice]');
+      if (host) markDone(host.getAttribute('data-practice'), 'practice');
+    });
+  }
+
+  /* ---------------- 翻牌配对 ---------------- */
+  const board = document.getElementById('flipboard');
+  if (board) {
+    const cards = [];
+    C.hanzi.pairs.forEach(function (p, i) {
+      cards.push({ pair: i + 1, text: p.hz, type: 'hz' });
+      cards.push({ pair: i + 1, text: p.py, type: 'py' });
+    });
+    /* 固定洗牌顺序，保证每次进入一致 */
+    const order = [3, 0, 7, 5, 9, 1, 11, 4, 8, 2, 10, 6].filter(function (i) { return i < cards.length; });
+    board.innerHTML = order.map(function (idx) {
+      const c = cards[idx];
+      return `
+        <div class="flip" data-pair="${c.pair}" data-type="${c.type}" style="height:80px">
+          <div class="flip__inner">
+            <div class="flip__face">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"
+                   stroke-linecap="round" opacity=".4"><path d="M4 13.5c2.2 0 2.2-5 4.4-5s2.2 8 4.4 8 2.2-6 4.4-6 1.6 3 2.8 3"/></svg>
+            </div>
+            <div class="flip__face flip__face--back">
+              <span class="${c.type === 'hz' ? 't-xl' : 't-s t-mono'}">${c.text}</span>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+    board.addEventListener('flip:done', function () {
+      submitBehavior('hanzi', 'flip', 'check');
+    });
+  }
+
+  /* ---------------- 分句回放 ---------------- */
+  const sentList = document.getElementById('sentList');
+  sentList.innerHTML = C.passage.sentences.map(function (s, i) {
+    return `
+      <div class="row" style="gap:10px;padding:8px 10px;border-radius:10px;transition:background .25s" data-sent="${i}">
+        <button class="lane__btn" style="flex:none" data-play-sent="${i}">
+          <svg viewBox="0 0 24 24" width="12" height="12"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg>
+        </button>
+        <span class="t-xs t-faint" style="width:16px">${i + 1}</span>
+        <span class="t-s t-dim" style="flex:1">${s.t}</span>
+        <span class="t-xs t-faint t-num">${s.d}s</span>
+      </div>`;
+  }).join('');
+  sentList.addEventListener('click', function (e) {
+    const b = e.target.closest('[data-play-sent]');
+    if (!b) return;
+    const i = Number(b.dataset.playSent);
+    const row = b.closest('[data-sent]');
+    const text = (C.passage.sentences[i] || {}).t || '';
+    if (!text) return;
+    /* 清掉其它句子的高亮，只高亮当前句直到朗读结束 */
+    sentList.querySelectorAll('[data-sent]').forEach(function (r) {
+      r.classList.remove('is-sent-active');
+      const ts = r.querySelector('.t-s');
+      if (ts) ts.style.background = '';
+    });
+    row.classList.add('is-sent-active');
+    const ts = row.querySelector('.t-s');
+    if (ts) ts.style.background = 'linear-gradient(180deg,transparent 70%,rgba(21,127,118,.22) 70%)';
+    APP.ui.speak(text, {
+      onend: function () {
+        row.classList.remove('is-sent-active');
+        if (ts) ts.style.background = '';
+      }
+    });
+  });
+
+  /* ---------------- 判断题 ---------------- */
+  const judgeList = document.getElementById('judgeList');
+  judgeList.innerHTML = C.passage.judge.map(function (j, i) {
+    return `
+      <div class="card" style="padding:14px 16px;background:rgba(255,255,255,.5)">
+        <div class="row" style="gap:10px;margin-bottom:10px">
+          <span class="task-no" style="width:22px;height:22px;border-radius:7px">${i + 1}</span>
+          <span class="t-s" style="flex:1">${j.q}</span>
+        </div>
+        <div class="row" style="gap:8px" data-judge="${i}">
+          <button class="btn btn--sm" data-v="1">对</button>
+          <button class="btn btn--sm" data-v="0">错</button>
+          <span class="t-xs t-faint" data-fb></span>
+        </div>
+      </div>`;
+  }).join('');
+
+  let judgeOk = APP.progress.task(course.id, 'passage').items.judge ? 3 : 0;
+  judgeList.addEventListener('click', function (e) {
+    const b = e.target.closest('[data-v]');
+    if (!b) return;
+    const box = b.parentElement;
+    const idx = Number(box.dataset.judge);
+    if (box.dataset.locked === '1') return;
+    const right = (b.dataset.v === '1') === C.passage.judge[idx].right;
+    /* 判断题的真实作答同样写入后端历史记录 */
+    APP.api.submitAnswer(course.id, 'passage', 'judge_' + (idx + 1),
+      [b.dataset.v === '1' ? 'T' : 'F']).then(function (res) {
+        if (res.is_correct) APP.progress.setItem(course.id, 'passage', 'judge_' + (idx + 1), true);
+        APP.progress.setDone(course.id, 'passage', !!res.task_completed);
+        APP.learning.toastReward(res);
+      }).catch(function () { /* 记录失败不阻塞原有教学反馈 */ });
+    const fb = box.querySelector('[data-fb]');
+    if (right) {
+      box.dataset.locked = '1';
+      b.classList.add('btn--primary');
+      fb.textContent = '✓ ' + C.passage.judge[idx].why;
+      fb.className = 't-xs t-teal';
+      judgeOk++;
+      if (judgeOk >= 3) {
+        markDone('passage', 'judge');
+        APP.ui.toast('三题全对，全文对照已解锁', { icon: 'check' });
+        unlockText();
+      }
+    } else {
+      b.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-4px)' },
+                 { transform: 'translateX(3px)' }, { transform: 'translateX(0)' }], { duration: 320 });
+      fb.textContent = '再听一次这一句';
+      fb.className = 't-xs t-coral';
+    }
+  });
+
+  function unlockText() {
+    document.getElementById('textLocked').classList.add('hidden');
+    const box = document.getElementById('textBox');
+    box.classList.remove('hidden');
+    box.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }],
+                { duration: 600, easing: 'cubic-bezier(.22,1,.36,1)' });
+    submitBehavior('passage', 'unlock', 'check');
+  }
+
+  document.querySelector('[data-unlock]').addEventListener('click', function () {
+    unlockText();
+    APP.ui.toast('已解锁全文对照', { icon: 'eye' });
+  });
+
+  /* ---------------- 分步条 ---------------- */
+  document.querySelectorAll('[data-step]').forEach(function (s) {
+    s.addEventListener('click', function () {
+      document.querySelectorAll('[data-step]').forEach(function (x) { x.classList.remove('is-now'); });
+      s.classList.add('is-now');
+    });
+  });
+
+  /* ---------------- 进度与达标条件 ---------------- */
+  function markDone(key, item) {
+    APP.progress.setItem(course.id, key, item, true);
+    refresh(key);
+    if (key === currentKey) {
+      APP.ui.toast('已记录：' + (REQ[key].filter(function (r) { return r.item === item; })[0] || {}).label, { icon: 'check', duration: 1600 });
+    }
+  }
+
+  function refresh(key) {
+    const req = REQ[key] || [];
+    const items = APP.progress.task(course.id, key).items || {};
+    const cond = document.getElementById('condList');
+    cond.innerHTML = req.map(function (r) {
+      const ok = !!items[r.item];
+      return `<div class="check__item ${ok ? 'is-ok' : 'is-todo'}">
+        <span class="check__box">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor"
+               stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 9.5 17 19 7"/></svg>
+        </span>
+        <span class="check__text">${r.label}</span>
+      </div>`;
+    }).join('');
+    if (APP.progress.task(course.id, key).done) {
+      cond.innerHTML += '<div class="t-xs t-teal" style="margin-top:10px">本任务已达标，可直接提交；也可以再练一次。</div>';
+    }
+    const doneN = req.filter(function (r) { return items[r.item]; }).length;
+    document.getElementById('barStat').textContent = doneN + ' / ' + req.length + ' 项已完成';
+    const pct = req.length ? Math.round((doneN / req.length) * 100) : 0;
+    document.getElementById('sideBar').style.width = pct + '%';
+    document.getElementById('sidePct').textContent = pct + '%';
+    paintTabDots();
+  }
+
+  function paintTabDots() {
+    D.sections.forEach(function (s) {
+      const tab = document.querySelector('[data-tab="' + s.key + '"]');
+      if (!tab) return;
+      tab.querySelectorAll('[data-dot]').forEach(function (x) { x.remove(); });
+      if (APP.progress.task(course.id, s.key).done) {
+        const dot = document.createElement('span');
+        dot.dataset.dot = '1';
+        dot.textContent = ' ✓';
+        dot.style.color = 'var(--teal-2)';
+        tab.appendChild(dot);
+      }
+    });
+  }
+
+  /* 第四阶段：所有课程、全部任务统一走后端真实记录（不再只限第 1 课试点） */
+  function submitObjective(taskKey, questionKey, picked) {
+    if (!picked) return;
+    APP.api.submitAnswer(course.id, taskKey, questionKey, [picked]).then(function (res) {
+      if (res.is_correct) APP.progress.setItem(course.id, taskKey, questionKey, true);
+      APP.progress.setDone(course.id, taskKey, !!res.task_completed);
+      refresh(currentKey);
+      paintTabDots();
+      if (res.points_awarded || (res.badges || []).length) {
+        APP.learning.toastReward(res);
+      } else {
+        APP.ui.toast(res.is_correct ? '答题记录已保存' : '答题记录已保存，可再试一次', { icon: 'check' });
+      }
+    }).catch(function (err) {
+      APP.ui.toast(err.message || '答题记录保存失败，请稍后重试', { icon: 'info' });
+    });
+  }
+
+  function submitBehavior(taskKey, itemKey, kind) {
+    return APP.api.submitActivity(course.id, taskKey, itemKey, kind).then(function (res) {
+      APP.progress.setItem(course.id, taskKey, itemKey, true);
+      APP.progress.setDone(course.id, taskKey, !!res.task_completed);
+      refresh(currentKey);
+      paintTabDots();
+      APP.learning.toastReward(res);
+      return res;
+    }).catch(function (err) {
+      APP.ui.toast(err.message || '学习记录保存失败', { icon: 'info' });
+    });
+  }
+
+  /* 答题 → 六项任务的所有客观题都由后端按标准答案判分 */
+  document.addEventListener('quiz:answer', function (e) {
+    const group = e.detail.group;
+    const panel = group.closest('[data-panel]');
+    if (!panel) return;
+    const item = group.dataset.item;
+    if (!item) return;
+    const taskKey = panel.dataset.panel;
+    const opt = e.detail.opt;
+    const keyEl = opt && opt.querySelector ? opt.querySelector('.opt__key') : null;
+    const picked = keyEl ? keyEl.textContent.trim() : '';
+    submitObjective(taskKey, item, picked);
+  });
+
+  /* 录音只有在点「确认保存」并上传成功后，才记为已完成并进入教师批阅队列 */
+  document.addEventListener('rec:uploaded', function (e) {
+    const el = e.detail.el;
+    const panel = el.closest('[data-panel]');
+    if (!panel) return;
+    submitBehavior(panel.dataset.panel, el.dataset.item || 'record', 'record');
+  });
+
+  /* 星级自评 → 情景交际项 */
+  document.addEventListener('stars:change', function (e) {
+    if (currentKey !== 'social') return;
+    APP.progress.setStars(course.id, 'social', e.detail.value);
+    refresh('social');
+    submitBehavior('social', 'stars', 'self_assess');
+  });
+
+  /* 标记已读 */
+  let noteRead = false;
+  document.getElementById('noteCard').addEventListener('click', function () {
+    if (!hasRealNote) {
+      APP.ui.toast('暂无教师批注：提交录音后老师批阅会显示在这里', { icon: 'info' });
+      return;
+    }
+    if (noteRead) return;
+    noteRead = true;
+    document.getElementById('noteRead').textContent = '已标记为已读';
+    document.getElementById('noteRead').classList.remove('t-teal');
+    document.getElementById('noteRead').classList.add('t-faint');
+    APP.ui.toast('已记录：本条的教师批注你看过了', { icon: 'check' });
+  });
+
+  /* 多选检查 */
+  const msBox = document.querySelector('[data-multiselect]');
+  const msResult = document.querySelector('[data-ms-result]');
+  if (msBox) {
+    msBox.addEventListener('click', function (e) {
+      if (!e.target.closest('.chip')) return;
+      /* 芯片的 is-on 由 ui.js 在冒泡到 document 时切换，这里等切换完成后再统计 */
+      setTimeout(function () {
+        const n = msBox.querySelectorAll('.chip.is-on').length;
+        msResult.textContent = '已选 ' + n + ' 项';
+      }, 0);
+    });
+    document.querySelector('[data-check-ms]').addEventListener('click', function () {
+      const picked = Array.from(msBox.querySelectorAll('.chip'));
+      const ok = picked.every(function (c) {
+        return (c.classList.contains('is-on') ? '1' : '0') === c.dataset.ans;
+      });
+      msResult.textContent = ok ? '全部正确 ✓' : '再想想：有些词不属于这个词族';
+      msResult.className = 't-xs ' + (ok ? 't-teal' : 't-coral');
+      const selected = picked.filter(function (c) {
+        return c.classList.contains('is-on');
+      }).map(function (c) { return c.dataset.key || c.textContent.trim(); });
+      if (selected.length) {
+        APP.api.submitAnswer(course.id, 'words', 'family', selected).then(function (res) {
+          if (res.is_correct) APP.progress.setItem(course.id, 'words', 'family', true);
+          APP.progress.setDone(course.id, 'words', !!res.task_completed);
+          refresh('words');
+          paintTabDots();
+          APP.learning.toastReward(res);
+        }).catch(function () {});
+      }
+    });
+  }
+
+  /* 组句 */
+  const builder = document.querySelector('[data-builder]');
+  const buildResult = document.querySelector('[data-build-result]');
+  document.querySelector('[data-check-build]').addEventListener('click', function () {
+    const ok = builder._check();
+    buildResult.textContent = ok ? '语序正确 ✓' : '语序有问题，注意词块位置';
+    buildResult.className = 't-xs ' + (ok ? 't-teal' : 't-coral');
+    if (ok) {
+      submitBehavior('sentence', 'build', 'check');
+      APP.motion.confetti(26);
+    }
+  });
+  document.querySelector('[data-reset-build]').addEventListener('click', function () {
+    document.querySelector('[data-slot]').innerHTML = '';
+    document.querySelectorAll('[data-src] .block').forEach(function (b) { b.classList.remove('is-used'); });
+    buildResult.textContent = '';
+  });
+
+  /* 听词归类：音频之后才显示词形 */
+  const wfBtn = document.querySelector('[data-wf-reveal]');
+  if (wfBtn) {
+    wfBtn.addEventListener('click', function () {
+      document.getElementById('wfGate').classList.add('hidden');
+      const box = document.getElementById('wfBox');
+      box.classList.remove('hidden');
+      box.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }],
+                  { duration: 420, easing: 'cubic-bezier(.22,1,.36,1)' });
+      APP.ui.toast('词形已显示，可以开始归类', { icon: 'eye' });
+    });
+  }
+
+  /* 切换任务：同步分步条 / 口语形式 / 达标条件 */
+  document.addEventListener('tab:change', function (e) {
+    currentKey = e.detail.key;
+    const sec = D.sections.filter(function (s) { return s.key === currentKey; })[0];
+    if (!sec) return;
+    const bar = document.getElementById('substeps');
+    bar.innerHTML = sec.tasks.map(function (name, i) {
+      return '<span class="substep' + (i === 0 ? ' is-now' : '') + '" data-step="' + (i + 1) + '">' +
+        '<span class="substep__no">' + (i + 1) + '</span>' + name + '</span>';
+    }).join('');
+    bar.querySelectorAll('[data-step]').forEach(function (s) {
+      s.addEventListener('click', function () {
+        bar.querySelectorAll('[data-step]').forEach(function (x) { x.classList.remove('is-now'); });
+        s.classList.add('is-now');
+      });
+    });
+    document.getElementById('spokenLine').textContent = sec.spoken;
+    refresh(currentKey);
+    try { history.replaceState(null, '', '#' + currentKey); } catch (e) { /* file:// 某些浏览器不允许 */ }
+  });
+
+  /* 重置本任务 */
+  document.getElementById('resetTask').addEventListener('click', function () {
+    APP.ui.confirm({
+      title: '重置本任务记录',
+      sub: 'RESET TASK',
+      body: '会清除「' + (D.sections.filter(function (s) { return s.key === currentKey; })[0] || {}).name + '」的达标项与完成状态。',
+      okLabel: '重置',
+      onOk: function () {
+        APP.progress.resetTask(course.id, currentKey);
+        APP.ui.toast('本地练习视图已重置，真实学习记录仍保留', { icon: 'refresh' });
+        setTimeout(function () { location.reload(); }, 400);
+      }
+    });
+  });
+
+  /* 提交判定：只判定当前任务 */
+  document.getElementById('submitBtn').addEventListener('click', function () {
+    const req = REQ[currentKey] || [];
+    const items = APP.progress.task(course.id, currentKey).items || {};
+    const result = req.map(function (r) {
+      return { ok: !!items[r.item], label: r.label, miss: r.miss };
+    });
+    const allOk = result.every(function (i) { return i.ok; });
+    const doneN = result.filter(function (i) { return i.ok; }).length;
+    const secName = (D.sections.filter(function (s) { return s.key === currentKey; })[0] || {}).name || '';
+
+    const body = `
+      <div class="check">
+        ${result.map(function (i) {
+          return `<div class="check__item ${i.ok ? 'is-ok' : 'is-miss'}">
+            <span class="check__box">
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor"
+                   stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                ${i.ok ? '<path d="M5 12.5 9.5 17 19 7"/>' : '<path d="M6 6l12 12M18 6 6 18"/>'}
+              </svg>
+            </span>
+            <span class="check__text">${i.ok ? i.label : i.label + '<br><span class="t-xs t-faint">' + i.miss + '</span>'}</span>
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="hr" style="margin:8px 0 14px"></div>
+      <div class="row row--between">
+        <span class="t-xs t-dim">本任务完成度</span>
+        <span class="t-s t-bold t-num">${doneN} / ${result.length}</span>
+      </div>
+      <div class="bar" style="margin-top:8px"><div class="bar__fill" data-bar data-v="${Math.round(doneN / result.length * 100)}"></div></div>
+    `;
+
+    const nextKey = (function () {
+      const idx = D.sections.findIndex(function (s) { return s.key === currentKey; });
+      const nx = D.sections[idx + 1];
+      return nx ? nx.key : '';
+    })();
+
+    APP.ui.showModal({
+      title: allOk ? '达标通过' : '还没全部达标',
+      sub: allOk ? 'SECTION CLEARED · ' + secName : '请补齐下面的项目再提交',
+      icon: allOk ? 'check' : 'info',
+      iconKind: allOk ? 'gold' : 'coral',
+      body: body,
+      actions: allOk
+        ? [
+            { label: '返回单元地图', kind: 'ghost', onClick: function () { location.href = mapHref; } },
+            { label: nextKey ? '去下一节' : '返回单元地图', kind: 'primary', onClick: function () {
+              APP.ui.toast('本任务学习记录已保存', { icon: 'check' });
+              setTimeout(function () {
+                if (nextKey) location.href = APP.course.href(nextKey === 'social' ? 'speaking.html' : 'lesson.html', course.id, nextKey);
+                else location.href = mapHref;
+              }, 700);
+            } }
+          ]
+        : [{ label: '继续练习', kind: 'ghost' }]
+    });
+
+    if (allOk) {
+      APP.progress.setDone(course.id, currentKey, true);
+      paintTabDots();
+      APP.motion.confetti(110);
+    }
+    setTimeout(function () {
+      const b = document.querySelector('.modal .bar__fill');
+      if (b) b.style.width = b.dataset.v + '%';
+    }, 60);
+  });
+
+  /* ---------------- 从 hash 进入对应任务 ---------------- */
+  const startKey = (location.hash || '').slice(1);
+  if (startKey && document.querySelector('[data-tab="' + startKey + '"]')) {
+    setTimeout(function () { document.querySelector('[data-tab="' + startKey + '"]').click(); }, 120);
+  } else {
+    refresh('voice');
+  }
+
+  /* 自动生成内容不完整时，隐藏空白任务块，避免出现 00:02 空音频与空题干 */
+  document.querySelectorAll('#taskHost .task-block').forEach(function (block) {
+    if (block.hasAttribute('data-practice')) return;
+    const audio = block.querySelector('.audio');
+    const quiz = block.querySelector('[data-quiz]');
+    const builder = block.querySelector('[data-builder]');
+    const multi = block.querySelector('[data-multiselect]');
+    const sentList = block.querySelector('#sentList');
+    const judgeList = block.querySelector('#judgeList');
+    const audioText = audio ? String(audio.getAttribute('data-text') || '').trim() : '';
+    const empty =
+      (audio && !audioText && (quiz || block.querySelector('.fold') || block.querySelector('.rec'))) ||
+      (quiz && !quiz.querySelector('.opt')) ||
+      (builder && !builder.querySelector('.block')) ||
+      (multi && !block.querySelector('.chip')) ||
+      (sentList && !sentList.children.length) ||
+      (judgeList && !judgeList.children.length);
+    if (!empty) return;
+    const head = block.querySelector('.task-head');
+    Array.prototype.slice.call(block.children).forEach(function (child) {
+      if (child !== head) block.removeChild(child);
+    });
+    const tip = document.createElement('div');
+    tip.className = 'task-hint';
+    tip.style.marginTop = '8px';
+    tip.textContent = '本项暂无自动生成内容，请完成下方随堂练习或在口语任务中练习。';
+    block.appendChild(tip);
+  });
+
+  /* 初始化达标条件与已读状态 */
+  paintTabDots();
+
+  /* 第四阶段：读取后端已保存的真实进度，并开始有效学习时长统计 */
+  if (APP.api) {
+    APP.learning.hydrateProgress(course.id).then(function () {
+      refresh(currentKey);
+      paintTabDots();
+    }).catch(function () { /* 读取失败不影响原有教学功能 */ });
+    APP.learning.startHeartbeat(course.id);
+    APP.learning.refreshTopbar();
+  }
+});
+</script>
+</body>
+</html>

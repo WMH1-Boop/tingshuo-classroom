@@ -1,0 +1,32 @@
+﻿# 构建产物
+dist/
+share/*.zip
+
+# 调试截图
+tools/shots/
+
+# Python / 系统
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+.idea/
+
+# 后端运行环境与数据
+.venv/
+.venv2/
+backups/
+preview/
+backend/.env
+backend/data/*.db
+backend/data/*.db-*
+backend/data/test_*/
+backend/logs/*.log
+backend/storage/textbooks/*
+backend/storage/demo_audio/*
+backend/storage/recordings/*
+backend/storage/tts_cache/
+backend/storage/test_*
+!backend/storage/textbooks/.gitkeep
+!backend/storage/demo_audio/.gitkeep
+!backend/storage/recordings/.gitkeep

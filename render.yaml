@@ -1,0 +1,28 @@
+# Render Blueprint：免费 Web Service 部署配置（演示用）
+# 在 Render 中 New > Blueprint，连接存放本项目的 Git 仓库即可一键创建。
+# 注意：Render 免费实例使用临时磁盘，重新部署/实例重建后数据库与录音会重置。
+
+services:
+  - type: web
+    name: tingshuo-classroom
+    runtime: python
+    plan: free
+    buildCommand: pip install --upgrade pip && pip install -r backend/requirements.txt
+    startCommand: uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: HOST
+        value: 0.0.0.0
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: LOG_LEVEL
+        value: INFO
+      # 首次启动自动创建的教师账号（在 Render 创建 Blueprint 时填写）
+      - key: BOOTSTRAP_TEACHER_USERNAME
+        sync: false
+      - key: BOOTSTRAP_TEACHER_PASSWORD
+        sync: false
+      - key: BOOTSTRAP_TEACHER_NAME
+        value: 演示教师

@@ -1,0 +1,388 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>专项纠偏工坊 · 听说课堂</title>
+<link rel="stylesheet" href="../assets/css/app.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/pages.css">
+<link rel="stylesheet" href="../assets/css/glass.css">
+<link rel="stylesheet" href="../assets/css/motion.css">
+<link rel="stylesheet" href="../assets/css/mobile.css">
+</head>
+<body data-role="student" data-active="workshop" data-bg="workshop" data-base="../" data-page="专项纠偏工坊">
+
+<div id="bg"></div>
+<div class="app">
+  <aside id="sidebar"></aside>
+  <div class="app__main">
+    <header id="topbar"></header>
+
+    <main class="content">
+      <div class="page-head">
+        <div class="page-head__text">
+          <div class="kicker">Workshop · 纠偏</div>
+          <h1 class="page-title">专项<span class="accent">纠偏工坊</span></h1>
+          <p class="page-desc">
+            按六项任务看强弱项；错题自动汇总，可直接回到对应任务重做；专项练习按任务逐个巩固。
+          </p>
+        </div>
+        <div class="page-head__actions">
+          <a class="btn btn--ghost" href="courses.html">回课文</a>
+          <a class="btn btn--primary" href="assessment.html" data-magnet="4">看测评报告</a>
+        </div>
+      </div>
+
+      <!-- 雷达 -->
+      <section class="panel" data-reveal>
+        <div class="panel__head">
+          <div class="panel__title">六维能力雷达</div>
+          <span class="pill pill--mute">全部学习记录</span>
+          <span class="spacer"></span>
+          <span class="t-xs t-faint">浅色为前半程正确率对比</span>
+        </div>
+        <div class="panel__body">
+          <div class="t-xs t-faint" id="radarHint" style="margin-bottom:8px"></div>
+          <div class="radar-board">
+            <div id="radarHost"></div>
+            <div>
+              <div class="stack-s" id="dims"></div>
+              <div class="hr" style="margin:18px 0"></div>
+              <div class="row" style="gap:14px">
+                <div>
+                  <div class="t-xs t-faint">最强项</div>
+                  <div class="t-m t-bold t-teal" id="bestDim">—</div>
+                </div>
+                <div style="width:1px;height:32px;background:var(--line-2)"></div>
+                <div>
+                  <div class="t-xs t-faint">最需补</div>
+                  <div class="t-m t-bold t-coral" id="weakDim">—</div>
+                </div>
+                <span class="spacer"></span>
+                <button class="btn btn--sm btn--primary" id="jumpWeak">去练最需补</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 错题营 -->
+      <section class="lane" data-reveal style="--lane-c:var(--coral);margin-top:16px">
+        <div class="lane__rail">
+          <div class="lane__no">01 / 错题</div>
+          <h3 class="lane__title">错题营</h3>
+          <p class="lane__desc">最近答错的题目自动汇总，点击可回到对应任务重做</p>
+          <div class="lane__meta"><b id="wrongCount">0</b><i>道</i><span>待清理</span></div>
+        </div>
+        <div class="lane__body">
+          <div class="lane__track" id="wrongs" style="--col:250px;--col-max:330px"></div>
+        </div>
+      </section>
+
+      <!-- 六类专项 -->
+      <section class="lane" data-reveal style="--lane-c:var(--violet)">
+        <div class="lane__rail">
+          <div class="lane__no">02 / 专项</div>
+          <h3 class="lane__title">六类专项训练营</h3>
+          <p class="lane__desc">按六项任务归类，点击进入对应任务练习</p>
+          <div class="lane__meta"><b>6</b><i>个</i><span>训练营</span></div>
+        </div>
+        <div class="lane__body">
+          <div class="lane__track" id="ws" style="--col:238px;--col-max:296px"></div>
+        </div>
+      </section>
+
+      <!-- 出口 -->
+      <section class="grid grid--2" data-reveal style="--d:.08s;margin-top:16px">
+        <a class="panel" href="assessment.html" style="padding:20px 22px;display:flex;gap:16px;align-items:center">
+          <span class="quick__icon" style="width:44px;height:44px;border-radius:14px;background:var(--violet-soft);color:#554a94">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"
+                 stroke-linecap="round"><path d="M4 19V5M4 19h16"/><path d="M8 16v-5M12 16V8M16 16v-3M20 16V6"/></svg>
+          </span>
+          <div style="flex:1;min-width:0">
+            <div class="t-m t-bold">练完去测评，看有没有长进</div>
+            <div class="t-xs t-dim" style="margin-top:3px">阶段报告只做纵向对比，不排名</div>
+          </div>
+          <span class="t-teal">→</span>
+        </a>
+        <div class="panel" style="padding:20px 22px;display:flex;gap:16px;align-items:center">
+          <span class="quick__icon" style="width:44px;height:44px;border-radius:14px;background:var(--gold-soft);color:#8a6222">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"
+                 stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.6 2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 17l-5.3 2.8 1.1-5.9L3.5 9.8l5.9-.8z"/></svg>
+          </span>
+          <div style="flex:1;min-width:0">
+            <div class="t-m t-bold">积分与徽章</div>
+            <div class="t-xs t-dim" style="margin-top:3px">完成练习与任务同样计分，仅学生端生效</div>
+          </div>
+          <span class="pill pill--gold" id="wsPoints">—</span>
+        </div>
+      </section>
+    </main>
+
+    <footer id="foot"></footer>
+  </div>
+</div>
+
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/shell.js?v=3"></script>
+<script src="../assets/js/motion.js"></script>
+<script src="../assets/js/ui.js?v=3"></script>
+<script src="../assets/js/i18n.js"></script>
+<script>
+APP.boot(function () {
+  const D = APP.data;
+  const course = APP.course.get();
+  const TITLES = {
+    voice: '语音', hanzi: '汉字', words: '词语',
+    sentence: '句子', passage: '篇章', social: '交际'
+  };
+  /* 六类专项训练营与六项任务一一对应，进度和正确率取自真实学习报告 */
+  const TASK_META = [
+    { key: 'voice', name: '语音感知', desc: '声调辨认 · 送气对比 · 跟读模仿', icon: 'tone', color: 'teal' },
+    { key: 'hanzi', name: '汉字认读', desc: '听音选字 · 声母韵母辨析', icon: 'zh', color: 'blue' },
+    { key: 'words', name: '词语听辨', desc: '同类词归类 · 近义 / 易混词辨析', icon: 'word', color: 'violet' },
+    { key: 'sentence', name: '句子操练', desc: '听句选义 · 词块组句 · 语序对比', icon: 'order', color: 'gold' },
+    { key: 'passage', name: '篇章听读', desc: '课文理解 · 判断正误', icon: 'book', color: 'coral' },
+    { key: 'social', name: '情景交际', desc: '角色对话 · 关键词支架开口', icon: 'chat', color: 'sage' }
+  ];
+  const colorMap = {
+    teal: ['var(--teal-soft)', 'var(--teal-2)'],
+    blue: ['var(--blue-soft)', '#2c4f9e'],
+    violet: ['var(--violet-soft)', '#554a94'],
+    gold: ['var(--gold-soft)', '#8a6222'],
+    coral: ['var(--coral-soft)', '#ab4934'],
+    sage: ['var(--sage-soft)', '#466a4a']
+  };
+  const dimsHost = document.getElementById('dims');
+  const wrongsHost = document.getElementById('wrongs');
+  const wsHost = document.getElementById('ws');
+  let weakKey = '';
+
+  function setText(id, text) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  }
+  function esc(text) {
+    return String(text == null ? '' : text)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function fmtDate(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    return isNaN(d.getTime()) ? '' : d.toLocaleDateString('zh-CN');
+  }
+  function goTask(taskKey) {
+    if (!course) return;
+    location.href = APP.course.href('lesson.html', course.id, taskKey);
+  }
+  function focusCard(key) {
+    const el = document.querySelector('[data-ws="' + key + '"]');
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.style.boxShadow = '0 0 0 3px rgba(21,127,118,.2)';
+    setTimeout(function () { el.style.boxShadow = ''; }, 1800);
+  }
+
+  if (!course) {
+    dimsHost.innerHTML = '<div class="t-s t-faint">暂无可用课程</div>';
+    return;
+  }
+  APP.course.setCurrent(course.id);
+  APP.learning.startHeartbeat(course.id);
+  APP.learning.refreshTopbar().then(function (ov) {
+    if (ov) setText('wsPoints', APP.fmt.num(ov.points || 0));
+  }).catch(function () {});
+
+  dimsHost.innerHTML = '<div class="t-s t-faint">正在读取学习记录…</div>';
+
+  /* ---------------- 渲染：雷达 + 六维条 ---------------- */
+  function renderDims(dims) {
+    APP.ui.radar(document.getElementById('radarHost'), {
+      labels: dims.map(function (d) { return TITLES[d.key] || d.title; }),
+      values: dims.map(function (d) { return Math.round(Number(d.accuracy) || 0); }),
+      prev: dims.map(function (d) { return Math.round(Number(d.prev_accuracy) || 0); })
+    });
+
+    const answeredTotal = dims.reduce(function (n, d) { return n + (Number(d.answered) || 0); }, 0);
+    setText('radarHint', answeredTotal
+      ? '共作答 ' + answeredTotal + ' 题 · 实线为当前正确率，虚线为前半程正确率'
+      : '暂无真实作答记录，先完成一次单元小测或练习，雷达图会自动生成。');
+
+    dimsHost.innerHTML = dims.map(function (d) {
+      const delta = Number(d.delta) || 0;
+      const deltaText = delta > 0 ? '+' + delta : (delta < 0 ? String(delta) : '持平');
+      const deltaColor = delta < 0 ? 'var(--coral)' : (delta > 0 ? 'var(--teal)' : 'var(--ink-3)');
+      const acc = Number(d.accuracy) || 0;
+      const prev = Number(d.prev_accuracy) || 0;
+      return `
+        <button class="row" style="gap:12px;width:100%;padding:8px 10px;border-radius:10px;text-align:left;
+                transition:background .25s" data-dim="${d.key}">
+          <span class="radar-legend__dot" style="background:var(--teal)"></span>
+          <span class="t-s" style="width:34px">${TITLES[d.key] || d.title}</span>
+          <span style="flex:1;min-width:0">
+            <span class="bar bar--thin" style="display:block;background:rgba(15,26,38,.05)">
+              <span class="bar__fill" style="display:block;height:100%;width:${Math.max(0, Math.min(100, prev))}%;background:rgba(15,26,38,.16)"></span>
+            </span>
+            <span class="bar bar--thin" style="display:block;margin-top:3px">
+              <span class="bar__fill" style="display:block;height:100%;width:${Math.max(0, Math.min(100, acc))}%"></span>
+            </span>
+          </span>
+          <span class="t-xs t-num" style="width:38px;text-align:right">${acc}%</span>
+          <span class="t-xs t-num" style="width:34px;text-align:right;color:${deltaColor}">${deltaText}</span>
+        </button>`;
+    }).join('');
+
+    /* 最强项 / 最需补 */
+    const active = dims.filter(function (d) { return (Number(d.answered) || 0) > 0; });
+    const jump = document.getElementById('jumpWeak');
+    if (active.length) {
+      const sorted = active.slice().sort(function (a, b) {
+        return (Number(b.accuracy) || 0) - (Number(a.accuracy) || 0);
+      });
+      const best = sorted[0];
+      const weak = sorted[sorted.length - 1];
+      setText('bestDim', (TITLES[best.key] || best.title) + ' ' + Math.round(Number(best.accuracy) || 0) + '%');
+      setText('weakDim', (TITLES[weak.key] || weak.title) + ' ' + Math.round(Number(weak.accuracy) || 0) + '%');
+      weakKey = weak.key;
+      if (jump) jump.textContent = '去练' + (TITLES[weak.key] || weak.title);
+    } else {
+      setText('bestDim', '—');
+      setText('weakDim', '—');
+      weakKey = 'voice';
+      if (jump) jump.textContent = '去练语音';
+    }
+  }
+
+  dimsHost.addEventListener('click', function (e) {
+    const btn = e.target.closest('[data-dim]');
+    if (!btn) return;
+    focusCard(btn.dataset.dim);
+  });
+
+  document.getElementById('jumpWeak').addEventListener('click', function () {
+    focusCard(weakKey || 'voice');
+  });
+
+  /* ---------------- 渲染：错题营 ---------------- */
+  function renderWrongs(wrongs) {
+    const list = wrongs || [];
+    setText('wrongCount', list.length);
+    if (!list.length) {
+      wrongsHost.innerHTML = '<div class="card" style="padding:18px;min-width:260px"><div class="t-s t-faint" style="line-height:1.7">暂无错题记录，完成小测或练习后会自动汇总到这里。</div></div>';
+      return;
+    }
+    wrongsHost.innerHTML = list.map(function (w) {
+      const your = (w.your || []).join('/') || '未作答';
+      const right = (w.right || []).join('/');
+      return `
+        <div class="wrong-item" data-wrong-task="${esc(w.task_key)}"
+             style="flex-direction:column;align-items:stretch;gap:8px;cursor:pointer">
+          <div class="row" style="gap:8px">
+            <span class="pill pill--coral" style="height:20px;font-size:10.5px">${esc(w.title || TITLES[w.task_key] || w.task_key)}</span>
+            <span class="t-xs t-faint">${fmtDate(w.at)}</span>
+            <span class="spacer"></span>
+            <span class="t-xs t-faint">重做 →</span>
+          </div>
+          <div class="t-s t-med lh-tight">${esc(w.prompt || '')}</div>
+          <div class="wrong-item__src">你的答案：${esc(your)}${right ? ' · 正确答案：' + esc(right) : ''}</div>
+        </div>`;
+    }).join('');
+  }
+
+  wrongsHost.addEventListener('click', function (e) {
+    const item = e.target.closest('[data-wrong-task]');
+    if (!item) return;
+    goTask(item.dataset.wrongTask);
+  });
+
+  /* ---------------- 渲染：六类专项训练营 ---------------- */
+  function renderWorkshops(dims) {
+    const byKey = {};
+    dims.forEach(function (d) { byKey[d.key] = d; });
+    wsHost.innerHTML = TASK_META.map(function (w) {
+      const d = byKey[w.key] || { answered: 0, total: 0, accuracy: 0 };
+      const c = colorMap[w.color] || colorMap.teal;
+      const total = Number(d.total) || 0;
+      const answered = Number(d.answered) || 0;
+      const pct = total ? Math.round(answered / total * 100) : 0;
+      return `
+        <article class="card card--hover" data-tilt="4" data-ws="${w.key}">
+          <div class="tilt__glare"></div>
+          <div class="row" style="gap:10px;margin-bottom:12px">
+            <span class="quick__icon" style="background:${c[0]};color:${c[1]}">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                   stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="${D.icons[w.icon] || D.icons.tone}"/>
+              </svg>
+            </span>
+            <div style="flex:1;min-width:0">
+              <div class="t-s t-bold">${w.name}</div>
+              <div class="t-xs t-faint">本课程题库 ${total} 题</div>
+            </div>
+          </div>
+          <p class="t-xs t-dim" style="line-height:1.65;min-height:34px">${w.desc}</p>
+          <div class="row" style="gap:9px;margin-top:12px">
+            <span class="bar bar--thin" style="flex:1"><span class="bar__fill" style="display:block;height:100%;width:${pct}%"></span></span>
+            <span class="t-xs t-num t-faint">${answered}/${total}</span>
+          </div>
+          <div class="row" style="gap:8px;margin-top:14px">
+            <button class="btn btn--sm btn--primary" style="flex:1" data-go="${w.key}">${answered ? '继续' : '开始'}</button>
+            <button class="btn btn--sm btn--quiet" data-info="${w.key}">详情</button>
+          </div>
+        </article>`;
+    }).join('');
+  }
+
+  let report = null;
+
+  wsHost.addEventListener('click', function (e) {
+    const go = e.target.closest('[data-go]');
+    if (go) { goTask(go.dataset.go); return; }
+    const card = e.target.closest('[data-ws]');
+    if (!card) return;
+    const key = card.dataset.ws;
+    const meta = TASK_META.filter(function (w) { return w.key === key; })[0] || { name: key };
+    const dim = ((report && report.dims) || []).filter(function (d) { return d.key === key; })[0] ||
+      { answered: 0, total: 0, accuracy: 0 };
+    const total = Number(dim.total) || 0;
+    const answered = Number(dim.answered) || 0;
+    const accuracy = Math.round(Number(dim.accuracy) || 0);
+    APP.ui.showModal({
+      title: meta.name,
+      sub: '真实学习记录 · ' + (course ? course.name : ''),
+      icon: 'target',
+      body: `
+        <div class="stack-s">
+          <div class="edit-row"><span class="pill pill--teal">题库</span>
+            <span class="edit-row__text">本课程共 ${total} 题</span></div>
+          <div class="edit-row"><span class="pill pill--blue">已作答</span>
+            <span class="edit-row__text">${answered} 题</span></div>
+          <div class="edit-row"><span class="pill pill--coral">正确率</span>
+            <span class="edit-row__text">${answered ? accuracy + '%' : '暂无作答记录'}</span></div>
+        </div>
+        <p class="t-xs t-faint" style="margin-top:12px;line-height:1.7">
+          ${total ? '点击「去练习」进入本课程对应任务，完成该任务下的练习与录音。' : '本课程该任务暂无题目，可进入对应任务查看。'}
+        </p>`,
+      actions: [
+        { label: '稍后', kind: 'ghost' },
+        { label: '去练习', kind: 'primary', onClick: function () { goTask(key); } }
+      ]
+    });
+  });
+
+  /* ---------------- 拉取真实报告 ---------------- */
+  APP.api.loadStudentReport(course.id).then(function (data) {
+    report = data;
+    renderDims(data.dims || []);
+    renderWrongs(data.wrongs || []);
+    renderWorkshops(data.dims || []);
+  }).catch(function (err) {
+    dimsHost.innerHTML = '<div class="t-s t-faint">学习记录读取失败：' + esc((err && err.message) || '请稍后重试') + '</div>';
+    APP.ui.toast((err && err.message) || '学习记录读取失败', { icon: 'info' });
+  });
+});
+</script>
+</body>
+</html>

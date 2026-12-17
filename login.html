@@ -1,0 +1,153 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>学生登录 · 听说课堂</title>
+<link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/pages.css">
+<link rel="stylesheet" href="assets/css/glass.css">
+<link rel="stylesheet" href="assets/css/motion.css">
+<link rel="stylesheet" href="assets/css/mobile.css">
+</head>
+<body data-role="student" data-bg="student" data-base="" data-page="学生登录">
+
+<div id="bg"></div>
+
+<div class="auth">
+  <div class="auth__wrap">
+    <div class="auth__card glass" data-reveal>
+      <div class="row" style="align-items:flex-start"><a class="auth__brand" href="index.html" style="margin-bottom:0">
+        <span class="brand__mark">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 13.5c2.2 0 2.2-5 4.4-5s2.2 8 4.4 8 2.2-6 4.4-6 1.6 3 2.8 3"/>
+          </svg>
+        </span>
+        <span>
+          <span class="brand__name">听说课堂</span>
+          <span class="brand__sub">TINGSHUO CLASSROOM · 学生端</span>
+        </span>
+      </a>
+      <span class="spacer"></span>
+      <button class="lang" data-lang-toggle title="切换语言 / Đổi ngôn ngữ" aria-label="切换语言">
+        <span data-lang-zh class="is-on">中</span><span data-lang-vi>越</span>
+      </button>
+      </div>
+
+      <div class="auth__title">学生登录</div>
+      <p class="auth__sub">
+        输入老师为你注册的账号与密码进入课堂。<br>
+        <span style="color:var(--ink-4)">Nhập tài khoản và mật khẩu do giáo viên cấp để vào lớp.</span>
+      </p>
+
+      <form class="auth__form" id="loginForm" novalidate>
+        <div class="auth__row">
+          <label class="auth__label" for="stUser">登录账号 <span class="req">*</span></label>
+          <input class="input auth__input" id="stUser" name="username" autocomplete="username"
+                 placeholder="例如：lan2024">
+        </div>
+
+        <div class="auth__row">
+          <label class="auth__label" for="stPass">密码 <span class="req">*</span></label>
+          <input class="input auth__input" id="stPass" name="password" type="password"
+                 autocomplete="current-password" placeholder="请输入密码">
+        </div>
+
+        <div id="loginError" style="display:none;margin:-4px 0 12px;padding:9px 12px;border-radius:10px;
+             background:rgba(220,80,80,.10);color:#b42318;font-size:13px;line-height:1.5"></div>
+
+        <button class="btn btn--primary auth__submit" type="submit" data-magnet="3">
+          登录进入课堂
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"
+               stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6.5 18.5 12 13 17.5"/></svg>
+        </button>
+      </form>
+
+      <div class="auth__divider">还没有账号？</div>
+
+      <a class="btn auth__test" href="register.html">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"
+             stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+        注册学生账号
+      </a>
+      <div class="auth__hint">
+        学生账号由本人在线注册；教师账号需由老师在本机使用“创建教师账号”脚本生成。
+      </div>
+
+      <div class="auth__foot">
+        <a href="index.html">← 返回入口</a>
+        <span class="spacer"></span>
+        <a href="teacher/login.html">教师登录 →</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/shell.js?v=3"></script>
+<script src="assets/js/motion.js"></script>
+<script src="assets/js/ui.js?v=3"></script>
+<script src="assets/js/i18n.js"></script>
+<script>
+APP.boot(function () {
+  var form = document.getElementById('loginForm');
+  var userEl = document.getElementById('stUser');
+  var passEl = document.getElementById('stPass');
+  var errEl = document.getElementById('loginError');
+  var btn = form.querySelector('button[type="submit"]');
+
+  /* 已登录用户可直接进入，无需重复登录 */
+  APP.auth.me().then(function (res) {
+    var u = res.user;
+    if (u && u.role === 'teacher') location.replace('teacher/dashboard.html');
+    else if (u) location.replace('student/home.html?v=3');
+  }).catch(function () { /* 未登录，保持登录页 */ });
+
+  function showError(msg) {
+    errEl.textContent = msg;
+    errEl.style.display = 'block';
+  }
+  function markError(el) {
+    el.classList.remove('is-error');
+    void el.offsetWidth;
+    el.classList.add('is-error');
+    el.focus();
+    el.addEventListener('input', function () { el.classList.remove('is-error'); }, { once: true });
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    errEl.style.display = 'none';
+    var username = userEl.value.trim();
+    var password = passEl.value;
+
+    if (!username) { markError(userEl); APP.ui.toast('请填写登录账号', { icon: 'info' }); return; }
+    if (!password) { markError(passEl); APP.ui.toast('请填写密码', { icon: 'info' }); return; }
+
+    btn.disabled = true;
+    APP.motion.busy(true);
+    APP.auth.login(username, password).then(function (u) {
+      APP.ui.toast('欢迎回来，' + (u.display_name || u.username), { icon: 'check', duration: 1200 });
+      var next = new URLSearchParams(location.search).get('next');
+      var safe = (next && next.charAt(0) === '/' && next.indexOf('//') !== 0) ? next : null;
+      setTimeout(function () {
+        if (u.role === 'teacher') location.replace('teacher/dashboard.html');
+        else location.replace(safe || 'student/home.html?v=3');
+      }, 420);
+    }).catch(function (err) {
+      btn.disabled = false;
+      APP.motion.busy(false);
+      var msg = (err && err.message) || '登录失败，请稍后重试';
+      showError(msg);
+      APP.ui.toast(msg, { icon: 'warn', duration: 2200 });
+      markError(passEl);
+    });
+  });
+});
+</script>
+</body>
+</html>

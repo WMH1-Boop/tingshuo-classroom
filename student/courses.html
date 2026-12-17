@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>单元听说课堂 · 听说课堂</title>
+<link rel="stylesheet" href="../assets/css/app.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/pages.css">
+<link rel="stylesheet" href="../assets/css/glass.css">
+<link rel="stylesheet" href="../assets/css/motion.css">
+<link rel="stylesheet" href="../assets/css/mobile.css">
+</head>
+<body data-role="student" data-active="courses" data-bg="student" data-base="../" data-page="单元听说课堂">
+
+<div id="bg"></div>
+<div class="app">
+  <aside id="sidebar"></aside>
+  <div class="app__main">
+    <header id="topbar"></header>
+
+    <main class="content">
+      <div class="page-head">
+        <div class="page-head__text">
+          <div class="kicker">Courses · 课文列表</div>
+          <h1 class="page-title">单元<span class="accent">听说课堂</span></h1>
+          <p class="page-desc">
+            所有课程同一种形态，按教学顺序排列。每课六个任务，不设先后门槛，任选其一开始。
+          </p>
+        </div>
+        <div class="page-head__actions">
+          <div class="filters">
+            <button class="chip is-on" data-group="course" data-filter="all">全部 <span class="chip__count" data-count-all>5</span></button>
+            <button class="chip" data-group="course" data-filter="doing">进行中 <span class="chip__count" data-count-doing>2</span></button>
+            <button class="chip" data-group="course" data-filter="done">已完成 <span class="chip__count" data-count-done>0</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 泳道：全部课程（示例课与教师课程同列，按教学顺序） -->
+      <section class="lane" data-reveal style="--lane-c:var(--teal)">
+        <div class="lane__rail">
+          <div class="lane__no">01 / 全部</div>
+          <h3 class="lane__title">课程列表</h3>
+          <p class="lane__desc">示例课与教师课程同列，按教学顺序排列</p>
+          <div class="lane__meta"><b>5</b><i>/</i><span>门课</span></div>
+        </div>
+        <div class="lane__body">
+          <div class="lane__track" id="track-courses" style="--col:164px;--col-max:248px"></div>
+        </div>
+      </section>
+
+      <!-- 说明 -->
+      <section class="panel" data-reveal style="--d:.1s;margin-top:16px">
+        <div class="panel__body">
+          <div class="row row--wrap" style="gap:26px">
+            <div class="row" style="gap:8px">
+              <span class="pill pill--teal">示例课</span>
+              <span class="t-xs t-dim">系统预置的成品，可直接练，复制后可改编</span>
+            </div>
+            <div class="row" style="gap:8px">
+              <span class="pill pill--blue">教师课程</span>
+              <span class="t-xs t-dim">老师上传素材生成并发布</span>
+            </div>
+            <div class="row" style="gap:8px">
+              <span class="pill pill--gold">单元小测</span>
+              <span class="t-xs t-dim">每课一张，即时出分</span>
+            </div>
+            <span class="spacer"></span>
+            <span class="t-xs t-faint">六项任务之间不设前置解锁</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer id="foot"></footer>
+  </div>
+</div>
+
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/shell.js?v=3"></script>
+<script src="../assets/js/motion.js"></script>
+<script src="../assets/js/ui.js?v=3"></script>
+<script src="../assets/js/i18n.js"></script>
+<script>
+APP.boot(function () {
+  const D = APP.data;
+
+  function courseCard(c) {
+    const p = APP.course.progress(c.id);
+    const pct = p.pct;
+    const state = pct === 100 ? 'done' : pct > 0 ? 'doing' : 'new';
+    const mapHref = APP.course.href('map.html', c.id);
+    return `
+      <article class="card course card--hover" data-tilt="4" data-state="${state}" data-sample="${c.isSample}">
+        <div class="tilt__glare"></div>
+        <a class="cover" href="${mapHref}">
+          <div class="cover__zoom" style="background-image:url(../assets/img/cover/${c.cover}.jpg)"></div>
+          <div class="cover__scrim"></div>
+          <div class="cover__top">
+            <span class="pill ${c.isSample ? 'pill--teal' : 'pill--blue'}">${c.isSample ? '示例课' : '教师课程'}</span>
+            <span class="spacer"></span>
+            <span class="pill pill--mute" style="background:rgba(255,255,255,.28);border-color:rgba(255,255,255,.4);color:#fff">
+              6 任务
+            </span>
+          </div>
+          <div class="cover__bottom">
+            <div class="cover__title">${c.name}</div>
+            <div class="t-xs" style="opacity:.82;margin-top:2px">${c.topic}</div>
+          </div>
+        </a>
+        <div class="course__body">
+          <p class="course__desc">${c.desc}</p>
+          <div class="t-xs t-faint truncate">素材来源：${c.source}</div>
+          <div class="row row--wrap" style="gap:5px">
+            ${(c.tags || []).map(t => `<span class="pill pill--mute" style="height:20px;font-size:10.5px">${t}</span>`).join('')}
+          </div>
+          <div class="course__progress">
+            <div class="row">
+              <span class="truncate">${c.isSample ? '示例课 · 可直接练' : '发布：' + c.published + ' · ' + c.teacher}</span>
+              <span class="t-num" style="font-size:12px">${p.done} / ${p.total}</span>
+            </div>
+            <div class="bar"><div class="bar__fill" data-bar data-v="${pct}"></div></div>
+          </div>
+          <div class="course__actions">
+            <a class="btn btn--sm ${pct === 100 ? '' : 'btn--primary'}" href="${mapHref}">${pct === 100 ? '再练一次' : pct > 0 ? '继续练习' : '进入本课'}</a>
+            <a class="btn btn--sm" href="${APP.course.href('assessment.html', c.id)}">单元小测</a>
+          </div>
+        </div>
+      </article>`;
+  }
+
+  document.getElementById('track-courses').innerHTML = D.courses.map(courseCard).join('');
+
+  /* 计数由学习进度算出来，避免文案与数据不一致 */
+  const states = D.courses.map(function (c) { return APP.course.progress(c.id); });
+  const all = D.courses.length;
+  const doing = states.filter(p => p.doing).length;
+  const done = states.filter(p => p.doneState).length;
+  const setCount = (sel, v) => { const el = document.querySelector(sel); if (el) el.textContent = v; };
+  setCount('[data-count-all]', all);
+  setCount('[data-count-doing]', doing);
+  setCount('[data-count-done]', done);
+  document.querySelectorAll('.lane__meta b').forEach(function (el) { el.textContent = all; });
+
+  /* 筛选 */
+  document.querySelectorAll('[data-filter]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const f = btn.dataset.filter;
+      let n = 0;
+      document.querySelectorAll('.course').forEach(function (card) {
+        const show = f === 'all' || card.dataset.state === f;
+        card.style.display = show ? '' : 'none';
+        if (show) n++;
+      });
+      APP.ui.toast(f === 'all' ? '显示全部 ' + n + ' 门课程' : '筛选出 ' + n + ' 门课程', { icon: 'filter', duration: 1600 });
+    });
+  });
+});
+</script>
+<script src="../assets/js/sync-progress.js?v=4"></script>
+</body>
+</html>

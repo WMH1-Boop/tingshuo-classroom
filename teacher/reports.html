@@ -1,0 +1,259 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>学习数据报表 · 听说课堂</title>
+<link rel="stylesheet" href="../assets/css/app.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/pages.css">
+<link rel="stylesheet" href="../assets/css/glass.css">
+<link rel="stylesheet" href="../assets/css/motion.css">
+<link rel="stylesheet" href="../assets/css/mobile.css">
+</head>
+<body data-role="teacher" data-active="reports" data-bg="teacher" data-base="../" data-page="学习数据报表">
+
+<div id="bg"></div>
+<div class="app">
+  <aside id="sidebar"></aside>
+  <div class="app__main">
+    <header id="topbar"></header>
+
+    <main class="content">
+      <div class="page-head">
+        <div class="page-head__text">
+          <div class="kicker">Reports · 数据</div>
+          <h1 class="page-title">学习数据与<span class="accent">测评报表</span></h1>
+          <p class="page-desc">
+            按班级、课程查看各课与任务完成率、全班高频偏误统计与学生测评报告汇总；高频偏误可一键跳转专项素材补充。
+          </p>
+        </div>
+        <div class="page-head__actions">
+          <button class="btn btn--ghost" id="exportReport">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7"
+                 stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5V16M7.5 11.5 12 16l4.5-4.5"/>
+              <path d="M4.5 15v3.5A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>
+            导出报表
+          </button>
+        </div>
+      </div>
+
+      <!-- 筛选 -->
+      <section class="panel" data-reveal>
+        <div class="panel__body" style="padding:14px 18px">
+          <div class="row row--wrap" style="gap:10px">
+            <div class="field" style="min-width:170px">
+              <select class="select input--sm">
+                <option>中文 2024 级 1 班（24 人）</option>
+                <option>中文 2024 级 2 班（22 人）</option>
+                <option>越南进修班（12 人）</option>
+              </select>
+            </div>
+            <div class="field" style="min-width:170px">
+              <select class="select input--sm">
+                <option>全部课程</option>
+                <option>第 1 课 画家和他的孙女</option>
+                <option>第 4 课 租房</option>
+              </select>
+            </div>
+            <div class="field" style="min-width:130px">
+              <select class="select input--sm">
+                <option>近 30 天</option>
+                <option>本周</option>
+                <option>本学期</option>
+              </select>
+            </div>
+            <span class="spacer"></span>
+            <span class="t-xs t-faint">数据每小时更新一次</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 完成率 + 偏误 -->
+      <section class="grid grid--2" data-reveal style="--d:.05s;margin-top:16px">
+        <div class="panel">
+          <div class="panel__head">
+            <div class="panel__title">各任务正确率</div>
+            <span class="spacer"></span>
+            <span class="pill pill--blue">按真实作答</span>
+          </div>
+          <div class="panel__body" style="padding-top:14px">
+            <div class="hbars" id="rates"></div>
+            <div class="hr" style="margin:16px 0 12px"></div>
+            <div class="row">
+              <span class="t-xs t-faint">正确率按学生真实作答计算，未作答的任务显示为 0%</span>
+              <span class="spacer"></span>
+              <a class="btn btn--sm" href="courses.html">去调整课程</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel__head">
+            <div class="panel__title">全班高频偏误</div>
+            <span class="spacer"></span>
+            <span class="pill pill--coral">TOP 5</span>
+          </div>
+          <div class="panel__body" style="padding-top:14px">
+            <div class="hbars" id="errs"></div>
+            <div class="hr" style="margin:16px 0 12px"></div>
+            <div class="row">
+              <span class="t-xs t-faint">按错误次数排序，可结合错题分布补充专项素材</span>
+              <span class="spacer"></span>
+              <a class="btn btn--sm btn--blue" href="library.html">补充专项素材</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 口语形式统计 -->
+      <section class="panel" data-reveal style="--d:.07s;margin-top:16px">
+        <div class="panel__head">
+          <div class="panel__title">待评价的听说任务</div>
+          <span class="spacer"></span>
+          <span class="pill pill--sage">按任务</span>
+        </div>
+        <div class="panel__body" style="padding-top:14px">
+          <div class="hbars hbars--wide" id="spokenBars"></div>
+          <div class="hr" style="margin:16px 0 12px"></div>
+          <div class="row">
+            <span class="t-xs t-faint">百分比为该任务待评价项数占全部待评价项数的比例，批阅后自动减少</span>
+            <span class="spacer"></span>
+            <a class="btn btn--sm" href="courses.html">去调整课程</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 趋势 -->
+      <section class="panel" data-reveal style="--d:.08s;margin-top:16px">
+        <div class="panel__head">
+          <div class="panel__title">小测平均分趋势</div>
+          <span class="spacer"></span>
+          <span class="t-xs t-faint">按小测日期聚合</span>
+        </div>
+        <div class="panel__body">
+          <div id="trend"></div>
+        </div>
+      </section>
+
+      <!-- 学生汇总 -->
+      <section class="panel" data-reveal style="--d:.1s;margin-top:16px">
+        <div class="panel__head">
+          <div class="panel__title">学生测评报告汇总</div>
+          <span class="pill pill--blue">24 人</span>
+          <span class="spacer"></span>
+          <span class="t-xs t-faint">点击行可查看个人报告</span>
+        </div>
+        <div class="panel__body" style="padding-top:8px;overflow-x:auto">
+          <table class="table" style="min-width:640px">
+            <thead>
+              <tr>
+                <th>学生</th>
+                <th class="t-right">完成率</th>
+                <th class="t-right">最新小测分</th>
+                <th>薄弱项</th>
+                <th class="t-right">操作</th>
+              </tr>
+            </thead>
+            <tbody id="stuRows"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer id="foot"></footer>
+  </div>
+</div>
+
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/shell.js?v=5"></script>
+<script src="../assets/js/motion.js"></script>
+<script src="../assets/js/ui.js?v=3"></script>
+<script src="../assets/js/i18n.js"></script>
+<script src="../assets/js/reports.js?v=5"></script>
+<script type="text/plain">
+APP.boot(function () {
+  const D = APP.data;
+
+  APP.ui.hbars(document.getElementById('rates'), D.analytics.sectionRates.map(function (r) {
+    return { k: r.k, v: r.v, color: r.color };
+  }));
+
+  APP.ui.hbars(document.getElementById('errs'), D.analytics.errRank.map(function (e) {
+    return { k: e.k, v: e.v, color: 'var(--coral)' };
+  }));
+
+  const spokenHost = document.getElementById('spokenBars');
+  if (spokenHost) {
+    const totalTimes = D.analytics.spoken.reduce(function (a, s) { return a + s.times; }, 0);
+    APP.ui.hbars(spokenHost, D.analytics.spoken.map(function (s) {
+      return { k: s.k + ' · ' + s.times + ' 次 / ' + s.minutes + ' 分',
+               v: Math.round(s.times / totalTimes * 100), color: s.color, unit: '%' };
+    }));
+  }
+
+  APP.ui.line(document.getElementById('trend'), {
+    data: [48, 52, 55, 58, 63, 68],
+    labels: ['第1周', '第2周', '第3周', '第4周', '第5周', '本周'],
+    color: '#3c6ad0'
+  });
+
+  document.getElementById('stuRows').innerHTML = D.analytics.students.map(function (s, i) {
+    return `<tr data-stu="${i}" style="cursor:pointer">
+        <td>
+          <div class="row" style="gap:9px">
+            <div class="avatar avatar--${['blue', 'coral', 'teal', 'violet', 'gold'][i % 5]} avatar--s">${s.n.charAt(0)}</div>
+            <span class="t-s">${s.n}</span>
+          </div>
+        </td>
+        <td class="t-right"><span class="t-num t-s">${s.rate}%</span></td>
+        <td class="t-right"><span class="t-num t-s">${s.avg}</span></td>
+        <td>${s.weak === '—' ? '<span class="t-xs t-faint">无明显偏误</span>'
+              : `<span class="pill pill--coral">${s.weak}</span>`}</td>
+        <td class="t-right"><button class="btn btn--xs btn--quiet">查看报告</button></td>
+      </tr>`;
+  }).join('');
+
+  document.getElementById('stuRows').addEventListener('click', function (e) {
+    const tr = e.target.closest('[data-stu]');
+    if (!tr) return;
+    const s = D.analytics.students[Number(tr.dataset.stu)];
+    APP.ui.showModal({
+      title: s.n + ' · 个人报告',
+      sub: '完成率 ' + s.rate + '% · 平均分 ' + s.avg,
+      icon: 'chart',
+      body: `
+        <div class="grid grid--3" style="gap:10px;margin-bottom:14px">
+          <div class="card" style="padding:12px">
+            <div class="t-xs t-faint">完成率</div>
+            <div class="t-num t-l">${s.rate}%</div>
+          </div>
+          <div class="card" style="padding:12px">
+            <div class="t-xs t-faint">平均分</div>
+            <div class="t-num t-l">${s.avg}</div>
+          </div>
+          <div class="card" style="padding:12px">
+            <div class="t-xs t-faint">薄弱项</div>
+            <div class="t-l t-bold">${s.weak}</div>
+          </div>
+        </div>
+        <p class="t-s t-dim" style="line-height:1.8">
+          个人报告包含五维雷达、进步曲线、错题清单与学习建议。学生端同样可见，但不做班级排名。
+        </p>`,
+      actions: [{ label: '关闭', kind: 'ghost' }, { label: '看该生录音', kind: 'blue', onClick: function () {
+        location.href = 'review.html';
+      } }]
+    });
+  });
+
+  document.getElementById('exportReport').addEventListener('click', function () {
+    APP.motion.busy(true);
+    setTimeout(function () {
+      APP.motion.busy(false);
+      APP.ui.toast('报表已导出：学习数据与测评汇总.xlsx', { icon: 'download', duration: 2600 });
+    }, 1300);
+  });
+});
+</script>
+</body>
+</html>

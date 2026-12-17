@@ -1,0 +1,289 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>学习首页 · 听说课堂</title>
+<link rel="stylesheet" href="../assets/css/app.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/pages.css">
+<link rel="stylesheet" href="../assets/css/glass.css">
+<link rel="stylesheet" href="../assets/css/motion.css">
+<link rel="stylesheet" href="../assets/css/mobile.css">
+</head>
+<body data-role="student" data-active="home" data-bg="student" data-base="../" data-page="学习首页">
+
+<div id="bg"></div>
+<div class="app">
+  <aside id="sidebar"></aside>
+  <div class="app__main">
+    <header id="topbar"></header>
+
+    <main class="content">
+      <div class="page-head">
+        <div class="page-head__text">
+          <div class="kicker">Student Dashboard</div>
+          <h1 class="page-title" id="greetTitle">兰，今天想先练<span class="accent">哪一段</span>？</h1>
+          <p class="page-desc" id="greetDesc">今天已练 26 分钟，再练 4 分钟就达成今日目标。</p>
+        </div>
+        <div class="page-head__actions">
+          <button class="btn" id="joinClassBtn">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+            加入班级
+          </button>
+          <a class="btn btn--primary" id="continueBtn" href="map.html?id=l1" data-magnet="4">
+            <span id="continueText">继续第 1 课</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6.5 18.5 12 13 17.5"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- 概览带 -->
+      <section class="hero-band" data-reveal>
+        <div>
+          <div class="hero-band__greet">XIN CHÀO · 下午好</div>
+          <div class="hero-band__name" id="heroName">正在加载…</div>
+          <p class="hero-band__note" id="heroNote"></p>
+          <div class="row row--wrap" style="margin-top:16px;gap:8px">
+            <span class="pill pill--teal pill--live"><span class="pill__dot"></span>正在读取真实学习数据</span>
+            <span class="pill" id="heroClass">正在加载班级…</span>
+          </div>
+        </div>
+
+        <div class="hero-band__stats">
+          <div class="mini-stat">
+            <div class="mini-stat__k">积分</div>
+            <div class="mini-stat__v"><span class="t-num" data-count="1280">0</span></div>
+            <div class="t-xs t-faint" style="margin-top:2px" id="pointsFoot">正在读取后端数据</div>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-stat__k">已完成任务</div>
+            <div class="mini-stat__v"><span class="t-num" data-count="10">0</span><span id="taskTotal">/30</span></div>
+            <div class="t-xs t-faint" id="homeDoing" style="margin-top:2px">正在读取…</div>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-stat__k">今日练习</div>
+            <div class="mini-stat__v"><span class="t-num" data-count="26">0</span><span>分钟</span></div>
+            <div class="bar bar--thin" style="margin-top:6px">
+              <div class="bar__fill" id="todayBar" data-bar data-v="0"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 教师评语提醒 -->
+      <div class="notice" data-reveal style="--d:.06s;margin-top:16px">
+        <div class="notice__icon">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"
+               stroke-linecap="round" stroke-linejoin="round"><path d="M20 4H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h3v4l5-4h8a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1z"/></svg>
+        </div>
+        <div style="flex:1;min-width:0">
+          <div class="t-s t-bold" id="noticeTitle">正在读取学习记录…</div>
+          <div class="t-xs t-dim truncate" id="noticeText"></div>
+        </div>
+        <a class="btn btn--sm" id="noticeLink" href="lesson.html">查看评语</a>
+      </div>
+
+      <!-- 泳道 01：本课六任务 -->
+      <section class="lane" data-reveal style="--lane-c:var(--blue);--d:.1s">
+        <div class="lane__rail">
+          <div class="lane__no" id="laneNo">01 / 第 1 课</div>
+          <h3 class="lane__title">本课六任务</h3>
+          <p class="lane__desc" id="laneDesc">《画家和他的孙女》· 六项任务无先后门槛，任选其一</p>
+          <div class="lane__meta"><b id="homeDoneCount">0</b><i>/</i><span>项已完成</span></div>
+        </div>
+        <div class="lane__body">
+          <div class="lane__track" id="sec-track" style="--col:158px;--col-max:208px"></div>
+        </div>
+      </section>
+
+      <!-- 泳道 02：徽章墙 -->
+      <section class="lane" data-reveal style="--lane-c:var(--gold);--d:.16s">
+        <div class="lane__rail">
+          <div class="lane__no">02 / 激励</div>
+          <h3 class="lane__title">徽章墙</h3>
+          <p class="lane__desc">仅学生端生效 · 积分与连击不对外展示</p>
+          <div class="lane__meta"><b id="badgeGot">0</b><i>/</i><span><b id="badgeTotal">0</b> 枚已获得</span></div>
+        </div>
+        <div class="lane__body">
+          <div class="lane__track" id="badge-track" style="--col:150px;--col-max:214px"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer id="foot"></footer>
+  </div>
+</div>
+
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/shell.js?v=3"></script>
+<script src="../assets/js/motion.js"></script>
+<script src="../assets/js/ui.js?v=3"></script>
+<script src="../assets/js/i18n.js"></script>
+<script src="../assets/js/home.js?v=4"></script>
+<script type="text/plain">
+APP.boot(function () {
+  const D = APP.data;
+  const me = APP.identity.student();
+  const course = APP.course.get();
+  let C = APP.course.content(course) || {};
+  /* 教材生成的课程缺少演示模板字段，补齐后再渲染 */
+  C.passage = C.passage || {};
+  C.passage.title = C.passage.title || course.name;
+  C.note = C.note || {
+    teacher: '系统', section: '本课学习', text: '完成随堂练习后，老师会在这里给出反馈。'
+  };
+  const P = APP.course.progress(course.id);
+  const mapHref = APP.course.href('map.html', course.id);
+
+  /* ---- 用登录身份替换姓名与班级 ---- */
+  function renderGreeting() {
+    const vi = APP.i18n && APP.i18n.current() === 'vi';
+    document.getElementById('greetTitle').innerHTML = vi
+      ? me.name + ', hôm nay muốn luyện <span class="accent">phần nào</span>?'
+      : me.name + '，今天想先练<span class="accent">哪一段</span>？';
+  }
+  renderGreeting();
+  document.addEventListener('lang:change', renderGreeting);
+
+  document.getElementById('heroName').innerHTML =
+    me.name + ' <span class="t-s t-faint t-med" style="letter-spacing:.04em">' +
+    (me.role ? '已登录学生' : (me.name === '阮氏兰' ? 'Nguyễn Thị Lan' : me.cls)) + '</span>';
+  document.getElementById('heroClass').textContent = me.cls;
+  document.title = '学习首页 · ' + me.name + ' · 听说课堂';
+
+  /* ---- 当前课程与进度 ---- */
+  const doneKeys = D.sections.filter(function (s) { return APP.progress.task(course.id, s.key).done; });
+  const nextSec = D.sections.filter(function (s) { return !APP.progress.task(course.id, s.key).done; })[0];
+  document.getElementById('continueBtn').href = mapHref;
+  document.getElementById('continueText').textContent = '继续' + course.name;
+  document.getElementById('heroNote').textContent = doneKeys.length
+    ? '上次练到《' + C.passage.title + '》的「' + (doneKeys[doneKeys.length - 1].name) + '」，六项任务已完成 ' + P.done + ' 项。'
+    : '《' + C.passage.title + '》还没开始，建议从「' + (nextSec ? nextSec.name : '语音感知') + '」开始。';
+  document.getElementById('laneNo').textContent = '01 / ' + course.name;
+  document.getElementById('laneDesc').textContent = '《' + C.passage.title + '》· 六项任务无先后门槛，任选其一';
+  document.getElementById('homeDoneCount').textContent = P.done;
+
+  const totalEl = document.querySelector('.mini-stat__v .t-num[data-count="10"]');
+  if (totalEl) totalEl.dataset.count = APP.progress.totalDone();
+  const doing = D.courses.filter(function (c) { return APP.course.progress(c.id).doing; }).length;
+  document.getElementById('homeDoing').textContent = doing + ' 门课进行中';
+
+  document.getElementById('noticeTitle').textContent = C.note.teacher + '老师批注了你的「' + C.note.section.split('·').pop().trim() + '」录音';
+  document.getElementById('noticeText').textContent = C.note.text.slice(0, 26) + '……';
+  document.getElementById('noticeLink').href = APP.course.href('lesson.html', course.id, 'voice');
+
+  /* ---- 本课六任务 ---- */
+  const icons = {
+    voice: '<path d="M4 13.5c2.2 0 2.2-5 4.4-5s2.2 8 4.4 8 2.2-6 4.4-6 1.6 3 2.8 3"/>',
+    hanzi: '<path d="M5 5h14M12 5v14M8 19h8"/>',
+    words: '<path d="M4 6h16M4 12h10M4 18h13"/>',
+    sentence: '<path d="M4 7h10M4 12h7M4 17h13"/>',
+    passage: '<path d="M5 4.5h9a3 3 0 0 1 3 3V20a2.5 2.5 0 0 0-2.5-2.5H5z"/><path d="M5 4.5V20"/>',
+    social: '<path d="M20 4H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h3v4l5-4h8a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1z"/>'
+  };
+
+  document.getElementById('sec-track').innerHTML = D.sections.map(function (s) {
+    const done = APP.progress.task(course.id, s.key).done;
+    const href = APP.course.href(s.key === 'social' ? 'speaking.html' : 'lesson.html', course.id, s.key);
+    return `
+      <a class="section-card ${done ? 'section-card--done' : ''}" href="${href}">
+        <div class="section-card__top">
+          <span class="section-card__icon" style="background:${done ? 'var(--teal-soft)' : 'rgba(15,26,38,.05)'};
+                color:${done ? 'var(--teal-2)' : 'var(--ink-3)'}">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                 stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${icons[s.key]}</svg>
+          </span>
+          <div style="flex:1;min-width:0">
+            <div class="section-card__name">${s.name}</div>
+            <div class="section-card__tag" style="color:${done ? 'var(--teal-2)' : 'var(--ink-3)'}">${done ? '已完成' : '未练习'}</div>
+          </div>
+
+        </div>
+        <div class="section-card__tasks">${s.tasks.map(t => `<span>${t}</span>`).join('')}</div>
+        <div class="section-card__foot">
+          <span class="btn btn--sm ${done ? '' : 'btn--primary'} btn--block">
+            ${done ? '再练一次' : '开始练习'}
+          </span>
+        </div>
+      </a>`;
+  }).join('');
+
+  /* ---- 徽章 ---- */
+  document.getElementById('badge-track').innerHTML = D.badges.map(function (b) {
+    return `
+      <div class="badge ${b.got ? '' : 'badge--locked'} ${b.isNew ? 'badge--new' : ''}">
+        <img src="../assets/img/badge/${b.id}.svg" alt="${b.name}">
+        <div style="min-width:0">
+          <div class="badge__name">${b.name}</div>
+          <div class="badge__meta truncate">${b.got ? b.at : b.how}</div>
+        </div>
+      </div>`;
+  }).join('');
+
+  /* ---- 未获得的徽章给出提示 ---- */
+  APP.$$('#badge-track .badge--locked').forEach(function (b) {
+    b.addEventListener('click', function () {
+      APP.ui.toast('还差一点：' + b.querySelector('.badge__meta').textContent, { icon: 'crown' });
+    });
+  });
+
+  /* ---- 第三阶段：真实班级（后端）与加入班级 ---- */
+  function renderClasses(list) {
+    if (!list || !list.length) {
+      document.getElementById('heroClass').textContent = '尚未加入班级';
+      return;
+    }
+    document.getElementById('heroClass').textContent = list.map(function (c) { return c.name; }).join(' · ');
+    document.getElementById('heroClass').title = '老师：' + (list[0].teacher || '') + '（共 ' + list.length + ' 个班级）';
+  }
+  if (APP.api) {
+    APP.api.loadStudentClasses().then(renderClasses).catch(function () {});
+  }
+
+  document.getElementById('joinClassBtn').addEventListener('click', function () {
+    APP.ui.showModal({
+      title: '加入班级',
+      sub: '输入老师提供的班级加入码',
+      icon: 'key',
+      body: `
+        <div class="stack-m">
+          <div class="field">
+            <label class="field__label">班级加入码 <span class="req">*</span></label>
+            <input class="input" id="joinCode" placeholder="例如：TS-AB12CD" style="text-transform:uppercase">
+          </div>
+          <div id="joinError" style="display:none;padding:9px 12px;border-radius:10px;background:rgba(220,80,80,.10);color:#b42318;font-size:13px"></div>
+          <p class="t-xs t-faint" style="line-height:1.7">加入成功后，你可以在课程列表看到该班级发布的课程。</p>
+        </div>`,
+      actions: [
+        { label: '取消', kind: 'ghost' },
+        { label: '加入班级', kind: 'blue', onClick: function () {
+          var el = document.getElementById('joinCode');
+          var errEl = document.getElementById('joinError');
+          var code = (el.value || '').trim();
+          if (!code) {
+            errEl.style.display = 'block';
+            errEl.textContent = '请输入班级加入码';
+            el.focus();
+            return false;
+          }
+          APP.api.joinClass(code).then(function (res) {
+            APP.ui.toast('已加入「' + (res['class'] ? res['class'].name : '班级') + '」', { icon: 'check' });
+            setTimeout(function () { location.reload(); }, 700);
+          }).catch(function (err) {
+            errEl.style.display = 'block';
+            errEl.textContent = err.message || '加入失败，请稍后重试';
+            return false;
+          });
+          return false; /* 保持弹窗，成功后会刷新页面 */
+        } }
+      ]
+    });
+  });
+});
+</script>
+</body>
+</html>

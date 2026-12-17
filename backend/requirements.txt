@@ -1,0 +1,15 @@
+fastapi==0.115.6
+uvicorn[standard]==0.32.1
+SQLAlchemy==2.0.36
+python-dotenv==1.0.1
+python-multipart==0.0.20
+argon2-cffi==23.1.0
+pypdf==5.1.0
+python-pptx==1.0.2
+pypinyin==0.53.0
+# 扫描版 PDF 的 OCR 识别（PyMuPDF 渲染 + RapidOCR 中文识别）
+pymupdf>=1.24
+rapidocr_onnxruntime>=1.4
+numpy>=1.26
+# 小测听力题的神经语音（tools/generate_question_audio.py，离线生成 mp3 后不再依赖网络）
+edge-tts>=7.0

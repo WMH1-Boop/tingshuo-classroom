@@ -1,0 +1,253 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>单元地图 · 第 1 课 · 听说课堂</title>
+<link rel="stylesheet" href="../assets/css/app.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/pages.css">
+<link rel="stylesheet" href="../assets/css/glass.css">
+<link rel="stylesheet" href="../assets/css/motion.css">
+<link rel="stylesheet" href="../assets/css/mobile.css">
+</head>
+<body data-role="student" data-active="courses" data-bg="student" data-base="../"
+      data-page="单元听说课堂" data-sub="第 1 课">
+
+<div id="bg"></div>
+<div class="app">
+  <aside id="sidebar"></aside>
+  <div class="app__main">
+    <header id="topbar"></header>
+
+    <main class="content">
+      <a class="btn btn--sm btn--quiet" href="courses.html" style="margin-bottom:10px">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"
+             stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H6M11 6.5 5.5 12 11 17.5"/></svg>
+        返回课文列表
+      </a>
+
+      <div class="page-head">
+        <div class="page-head__text">
+          <div class="kicker">Unit Map · 单元地图</div>
+          <h1 class="page-title" id="courseTitle">第 1 课　画家和他的<span class="accent">孙女</span></h1>
+          <p class="page-desc" id="courseDesc">
+            家庭 · 代际 · 叙事　|　六个任务，<b>不设前置门槛</b>，你可以任意选择顺序。
+          </p>
+        </div>
+        <div class="page-head__actions">
+          <button class="btn btn--sm btn--quiet" id="resetCourse" title="仅重置本课演示进度">重置本课进度</button>
+          <a class="btn btn--ghost" id="socialLink" href="speaking.html">情景交际</a>
+          <a class="btn btn--primary" id="quizLink" href="assessment.html" data-magnet="4">单元小测</a>
+        </div>
+      </div>
+
+      <!-- 教学重点 -->
+      <section class="panel" data-reveal>
+        <div class="panel__body" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:26px;align-items:center">
+          <div>
+            <div class="t-xs t-faint ls-wide" style="letter-spacing:.16em;margin-bottom:12px">本课教学重点</div>
+            <div class="row row--wrap" style="gap:10px" id="focusTags"></div>
+            <p class="t-s t-dim" id="focusNote" style="margin-top:14px;line-height:1.8;max-width:62ch"></p>
+          </div>
+          <div class="t-center">
+            <div class="ring" data-ring="50" style="width:92px;height:92px;margin:0 auto">
+              <svg width="92" height="92" viewBox="0 0 92 92">
+                <circle class="ring__track" cx="46" cy="46" r="38" stroke-width="7"/>
+                <circle class="ring__val" cx="46" cy="46" r="38" stroke-width="7"/>
+              </svg>
+              <div class="ring__label">
+                <div>
+                  <div class="t-num t-xl"><span id="mapPct">50</span><span class="t-xs t-faint">%</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="t-xs t-faint" id="mapDone" style="margin-top:8px">3 / 6 项已完成</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 泳道 01：推荐路径 -->
+      <section class="lane lane--fill" data-reveal style="--lane-c:var(--teal);margin-top:16px">
+        <div class="lane__rail">
+          <div class="lane__no">01 / 路径</div>
+          <h3 class="lane__title">推荐学习路径</h3>
+          <p class="lane__desc">推荐顺序，可任选 —— 六个任务不做解锁限制</p>
+          <div class="lane__meta"><b>6</b><i>站</i><span>自由切换</span></div>
+        </div>
+        <div class="lane__body">
+          <div class="pathlane" id="path"></div>
+        </div>
+      </section>
+
+      <!-- 泳道 02：六个任务 -->
+      <section class="lane" data-reveal style="--lane-c:var(--blue)">
+        <div class="lane__rail">
+          <div class="lane__no">02 / 任务</div>
+          <h3 class="lane__title">六个练习任务</h3>
+          <p class="lane__desc">每节都以「练习 + 录音」判定达标</p>
+          <div class="lane__meta"><b id="mapDoneMeta">3</b><i>/</i><span>项已完成</span></div>
+        </div>
+        <div class="lane__body">
+          <div class="lane__track" id="secs" style="--col:158px;--col-max:210px"></div>
+        </div>
+      </section>
+
+      <!-- 快捷出口 -->
+      <section class="grid grid--2" data-reveal style="--d:.08s;margin-top:16px">
+        <a class="panel" href="speaking.html" style="padding:20px 22px;display:flex;gap:16px;align-items:center">
+          <span class="quick__icon" style="width:44px;height:44px;border-radius:14px;background:var(--sage-soft);color:#466a4a">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"
+                 stroke-linejoin="round"><path d="M20 4H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h3v4l5-4h8a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1z"/></svg>
+          </span>
+          <div style="flex:1;min-width:0">
+            <div class="t-m t-bold" id="socialQuickTitle">第 6 任务：情景交际</div>
+            <div class="t-xs t-dim" id="socialQuickDesc" style="margin-top:3px">介绍自己画过的东西，至少三轮角色对话</div>
+          </div>
+          <span class="t-teal">→</span>
+        </a>
+
+        <div class="panel" style="padding:20px 22px;display:flex;gap:16px;align-items:center">
+          <span class="quick__icon" style="width:44px;height:44px;border-radius:14px;background:var(--violet-soft);color:#554a94">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"
+                 stroke-linecap="round"><path d="M4 19V5M4 19h16"/><path d="M8 16v-5M12 16V8M16 16v-3M20 16V6"/></svg>
+          </span>
+          <div style="flex:1;min-width:0">
+            <div class="t-m t-bold">本节薄弱项已在工坊备好</div>
+            <div class="t-xs t-dim" style="margin-top:3px">声调 · 语序　· 2 组专项练习</div>
+          </div>
+          <a class="btn btn--sm" href="workshop.html">去纠偏</a>
+        </div>
+      </section>
+    </main>
+
+    <footer id="foot"></footer>
+  </div>
+</div>
+
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/shell.js?v=3"></script>
+<script src="../assets/js/motion.js"></script>
+<script src="../assets/js/ui.js?v=3"></script>
+<script src="../assets/js/i18n.js"></script>
+<script>
+APP.boot(function () {
+  const D = APP.data;
+  const course = APP.course.get();
+  let C = APP.course.content(course) || {};
+  /* 教材生成的课程缺少演示模板字段，补齐后再渲染，避免整页中断 */
+  C.focusTags = C.focusTags || [];
+  C.focusNote = C.focusNote || '';
+  C.social = C.social || { name: '情景交际', goal: '用本课关键词完成一次交流' };
+  C.passage = C.passage || {};
+  const P = APP.course.progress(course.id);
+  APP.course.setCurrent(course.id);
+
+  /* 顶栏面包屑与页面标题跟随真实课程 */
+  document.body.dataset.sub = course.name;
+  document.title = '单元地图 · ' + course.name + ' · 听说课堂';
+  const crumbParts = document.querySelectorAll('.crumb > *');
+  if (crumbParts.length) crumbParts[crumbParts.length - 1].textContent = course.name;
+
+  /* ---- 标题与教学重点 ---- */
+  const t = document.getElementById('courseTitle');
+  if (t) {
+    const m = course.name.match(/^(第\s*\d+\s*课)\s*(.+)$/);
+    const head = m ? m[1] : course.name;
+    const tail = m ? m[2] : '';
+    const cut = Math.max(1, Math.min(2, tail.length));
+    t.innerHTML = head + '　' + tail.slice(0, tail.length - cut) +
+      '<span class="accent">' + tail.slice(tail.length - cut) + '</span>';
+  }
+  document.getElementById('courseDesc').innerHTML =
+    course.topic + '　|　六个任务，<b>不设前置门槛</b>，你可以任意选择顺序。';
+  document.getElementById('focusTags').innerHTML = C.focusTags.map(function (x) {
+    return '<span class="pill pill--' + x[1] + '" style="height:28px;font-size:12px">' + x[0] + '</span>';
+  }).join('');
+  document.getElementById('focusNote').textContent = C.focusNote;
+
+  const ring = document.querySelector('[data-ring]');
+  if (ring) ring.dataset.ring = P.pct;
+  document.getElementById('mapPct').textContent = P.pct;
+  document.getElementById('mapDone').textContent = P.done + ' / 6 项已完成';
+  document.getElementById('mapDoneMeta').textContent = P.done;
+
+  document.getElementById('socialLink').href = APP.course.href('speaking.html', course.id);
+  document.getElementById('quizLink').href = APP.course.href('assessment.html', course.id);
+  document.getElementById('socialQuickTitle').textContent = '第 6 任务：' + C.social.name;
+  document.getElementById('socialQuickDesc').textContent = C.social.goal + ' · 至少三轮角色对话';
+  document.querySelector('a.panel[href*="speaking.html"]').href =
+    APP.course.href('speaking.html', course.id);
+
+  /* ---- 推荐路径 ---- */
+  document.getElementById('path').innerHTML = D.sections.map(function (s, i) {
+    const done = APP.progress.task(course.id, s.key).done;
+    return `
+      <div class="path-stop ${done ? 'is-done' : ''}">
+        <a class="path-stop__node" href="${APP.course.href(s.key === 'social' ? 'speaking.html' : 'lesson.html', course.id, s.key)}">
+          <span class="path-stop__no">${done ? '✓' : s.no}</span>
+          <span class="path-stop__name">${s.name}</span>
+        </a>
+        ${i < D.sections.length - 1 ? '<span class="path-stop__link"></span>' : ''}
+      </div>`;
+  }).join('');
+
+  /* ---- 六个任务卡片 ---- */
+  const icons = {
+    voice: '<path d="M4 13.5c2.2 0 2.2-5 4.4-5s2.2 8 4.4 8 2.2-6 4.4-6 1.6 3 2.8 3"/>',
+    hanzi: '<path d="M5 5h14M12 5v14M8 19h8"/>',
+    words: '<path d="M4 6h16M4 12h10M4 18h13"/>',
+    sentence: '<path d="M4 7h10M4 12h7M4 17h13"/>',
+    passage: '<path d="M5 4.5h9a3 3 0 0 1 3 3V20a2.5 2.5 0 0 0-2.5-2.5H5z"/><path d="M5 4.5V20"/>',
+    social: '<path d="M20 4H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h3v4l5-4h8a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1z"/>'
+  };
+
+  document.getElementById('secs').innerHTML = D.sections.map(function (s) {
+    const done = APP.progress.task(course.id, s.key).done;
+    return `
+      <article class="section-card ${done ? 'section-card--done' : ''}" style="min-height:196px">
+        <div class="section-card__top">
+          <span class="section-card__icon" style="background:${done ? 'var(--teal-soft)' : 'rgba(15,26,38,.05)'};
+                color:${done ? 'var(--teal-2)' : 'var(--ink-3)'}">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                 stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${icons[s.key]}</svg>
+          </span>
+          <div style="flex:1;min-width:0">
+            <div class="section-card__name">${s.name}</div>
+            <div class="section-card__tag" style="color:${done ? 'var(--teal-2)' : 'var(--ink-3)'}">
+              ${done ? '已完成' : '未练习'}
+            </div>
+          </div>
+        </div>
+        <div class="section-card__tasks">${s.tasks.map(x => `<span>${x}</span>`).join('')}</div>
+        <p class="t-xs t-dim" style="line-height:1.7;flex:1">${s.hint}</p>
+        <div class="t-xs" style="color:var(--teal-2)">口语：${s.spoken}</div>
+        <div class="section-card__foot">
+          <a class="btn btn--sm ${done ? '' : 'btn--primary'} btn--block"
+             href="${APP.course.href(s.key === 'social' ? 'speaking.html' : 'lesson.html', course.id, s.key)}">
+            ${done ? '再练一次' : '开始练习'}
+          </a>
+        </div>
+      </article>`;
+  }).join('');
+
+  /* 重置本课演示进度 */
+  const reset = document.getElementById('resetCourse');
+  if (reset) reset.addEventListener('click', function () {
+    APP.ui.confirm({
+      title: '重置本课进度',
+      sub: 'RESET',
+      body: '会把《' + course.name + '》六个任务恢复为「未练习」，仅影响本机演示数据。',
+      okLabel: '重置',
+      onOk: function () {
+        APP.progress.resetCourse(course.id);
+        APP.ui.toast('本课进度已重置', { icon: 'refresh' });
+        setTimeout(function () { location.reload(); }, 500);
+      }
+    });
+  });
+});
+</script>
+<script src="../assets/js/sync-progress.js?v=4"></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+# 听说课堂 · Docker Compose
+#
+# 1) 直接公网 IP 访问（先跑通）：
+#      cp .env.example .env
+#      docker compose up -d --build
+#      http://服务器IP:8000
+#
+# 2) 绑定域名并自动 HTTPS（录音需要 HTTPS，正式使用推荐）：
+#      编辑 .env：SITE_DOMAIN=你的域名、COOKIE_SECURE=true、APP_BIND=127.0.0.1
+#      docker compose --profile https up -d --build
+#      https://你的域名
+
+services:
+  app:
+    build: .
+    container_name: tingshuo-app
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+      HOST: 0.0.0.0
+      PORT: 8000
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      SESSION_TTL_SECONDS: ${SESSION_TTL_SECONDS:-604800}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    ports:
+      - "${APP_BIND:-0.0.0.0}:${APP_PORT:-8000}:8000"
+    volumes:
+      # 数据与文件落盘在宿主机，容器重建不会丢
+      - ./backend/data:/app/backend/data
+      - ./backend/storage:/app/backend/storage
+      - ./backend/logs:/app/backend/logs
+
+  caddy:
+    image: caddy:2.8-alpine
+    container_name: tingshuo-caddy
+    restart: unless-stopped
+    profiles: ["https"]
+    depends_on:
+      - app
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:-}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

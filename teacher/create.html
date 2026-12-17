@@ -1,0 +1,515 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>新建课程 · 听说课堂</title>
+<link rel="stylesheet" href="../assets/css/app.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/pages.css">
+<link rel="stylesheet" href="../assets/css/glass.css">
+<link rel="stylesheet" href="../assets/css/motion.css">
+<link rel="stylesheet" href="../assets/css/mobile.css">
+</head>
+<body data-role="teacher" data-active="courses" data-bg="teacher" data-base="../"
+      data-page="课程管理" data-sub="新建课程">
+
+<div id="bg"></div>
+<div class="app">
+  <aside id="sidebar"></aside>
+  <div class="app__main">
+    <header id="topbar"></header>
+
+    <main class="content">
+      <a class="btn btn--sm btn--quiet" href="courses.html" style="margin-bottom:10px">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"
+             stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H6M11 6.5 5.5 12 11 17.5"/></svg>
+        返回课程管理
+      </a>
+
+      <div class="page-head">
+        <div class="page-head__text">
+          <div class="kicker">New Course · 三步</div>
+          <h1 class="page-title">新建<span class="accent">课程</span></h1>
+          <p class="page-desc">
+            上传课本 PDF 或课件，系统自动解析并组装六任务练习框架，你校对后即可发布给班级。
+          </p>
+        </div>
+      </div>
+
+      <!-- 步骤条 -->
+      <section class="panel" data-reveal>
+        <div class="panel__body" style="padding:18px 22px">
+          <div class="steps">
+            <div class="step is-done">
+              <span class="step__dot">1</span><span class="step__label">填写基础信息</span>
+            </div>
+            <span class="step__line is-done"></span>
+            <div class="step is-now">
+              <span class="step__dot">2</span><span class="step__label">上传素材</span>
+            </div>
+            <span class="step__line"></span>
+            <div class="step">
+              <span class="step__dot">3</span><span class="step__label">自动解析</span>
+            </div>
+            <span class="step__line"></span>
+            <div class="step">
+              <span class="step__dot">4</span><span class="step__label">校对并发布</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="grid" style="grid-template-columns:minmax(0,1fr) 380px;gap:16px;margin-top:16px;align-items:start">
+        <div class="stack-m">
+          <!-- 基础信息 -->
+          <section class="panel" data-reveal>
+            <div class="panel__head">
+              <div class="panel__title">基础信息</div>
+              <span class="spacer"></span>
+              <span class="t-xs t-faint">带 * 为必填</span>
+            </div>
+            <div class="panel__body">
+              <div class="stack-m">
+                <div class="field">
+                  <label class="field__label" for="cname">课程名称 <span class="req">*</span></label>
+                  <input class="input" id="cname" value="" placeholder="例如：第 7 课 城市与乡村">
+                </div>
+
+                <div class="field">
+                  <label class="field__label" for="cdesc">课程简介</label>
+                  <textarea class="textarea" id="cdesc" placeholder="一句话说明本课主题与训练重点"></textarea>
+                </div>
+
+                <div class="field">
+                  <label class="field__label">课程标签</label>
+                  <div class="row row--wrap" style="gap:6px" id="tagPick">
+                    <button class="chip is-on" data-static="1" data-tag="对比">对比</button>
+                    <button class="chip" data-static="1" data-tag="数字">数字</button>
+                    <button class="chip is-on" data-static="1" data-tag="语篇">语篇</button>
+                    <button class="chip" data-static="1" data-tag="声调">声调</button>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label class="field__label">开放班级（可多选）</label>
+                  <div class="row row--wrap" style="gap:6px" id="classPick">
+                    <span class="t-xs t-faint">正在加载班级…</span>
+                  </div>
+                  <div class="field__hint">发布后课程会同步出现在所选班级学生的课文列表</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 素材上传 -->
+          <section class="panel" data-reveal>
+            <div class="panel__head">
+              <div class="panel__title">素材上传</div>
+              <span class="spacer"></span>
+              <a class="btn btn--sm btn--quiet" href="library.html">从素材库选择</a>
+            </div>
+            <div class="panel__body">
+              <div class="drop" id="drop">
+                <span class="drop__icon">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"
+                       stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 16V4.5M7.5 9 12 4.5 16.5 9"/>
+                    <path d="M4.5 15v3.5A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5V15"/>
+                  </svg>
+                </span>
+                <div class="t-s t-bold">拖拽 PDF / PPT 到这里，或点击选择文件</div>
+                <div class="t-xs t-faint">支持 PDF、PPTX；单个文件不超过 50 MB</div>
+                <button class="btn btn--sm btn--blue" id="pickFile" style="margin-top:6px">选择文件</button>
+              </div>
+
+              <div class="vi-tip" style="margin-top:14px">
+                <span class="vi-tip__flag">注意</span>
+                <div class="vi-tip__text">
+                  文字版 PDF 与课件识别准确率高；<b>扫描版图片 PDF 识别效果有限</b>，系统会自动生成空白模板，需要你手动录入课文与练习素材。
+                  <em>PDF dạng ảnh scan có thể nhận dạng kém, hệ thống sẽ tạo khung trống để nhập tay.</em>
+                </div>
+              </div>
+
+              <div id="files" style="margin-top:14px"></div>
+            </div>
+          </section>
+        </div>
+
+        <!-- 解析进度 -->
+        <aside class="panel" data-reveal style="position:sticky;top:86px">
+          <div class="panel__head">
+            <div class="panel__title">解析进度</div>
+            <span class="spacer"></span>
+            <span class="pill pill--mute" id="parseState">等待上传</span>
+          </div>
+          <div class="panel__body">
+            <div class="parse" id="parse">
+              <div class="parse__step" data-ps="1">
+                <span class="parse__dot">1</span>
+                <div style="flex:1">提取篇章文本</div>
+                <span class="t-xs t-faint" data-t>—</span>
+              </div>
+              <div class="parse__step" data-ps="2">
+                <span class="parse__dot">2</span>
+                <div style="flex:1">提取生字生词</div>
+                <span class="t-xs t-faint" data-t>—</span>
+              </div>
+              <div class="parse__step" data-ps="3">
+                <span class="parse__dot">3</span>
+                <div style="flex:1">识别句式</div>
+                <span class="t-xs t-faint" data-t>—</span>
+              </div>
+              <div class="parse__step" data-ps="4">
+                <span class="parse__dot">4</span>
+                <div style="flex:1">组装六任务框架</div>
+                <span class="t-xs t-faint" data-t>—</span>
+              </div>
+            </div>
+
+            <div class="bar is-live" style="margin-top:14px">
+              <div class="bar__fill" id="parseBar" style="width:0%"></div>
+              <div class="bar__glow"></div>
+            </div>
+
+            <p class="t-xs t-dim" style="margin-top:12px;line-height:1.7" id="parseHint">
+              解析期间请不要关闭页面。文字版素材通常 30 秒内完成。
+            </p>
+
+            <div class="hr" style="margin:16px 0"></div>
+
+            <a class="btn btn--blue btn--block is-disabled" id="toEditor" href="editor.html">
+              进入课程编辑预览
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"
+                   stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6.5 18.5 12 13 17.5"/></svg>
+            </a>
+            <button class="btn btn--ghost btn--block" style="margin-top:8px" id="saveDraft">保存草稿</button>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <footer id="foot"></footer>
+  </div>
+</div>
+
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/shell.js?v=4"></script>
+<script src="../assets/js/motion.js"></script>
+<script src="../assets/js/ui.js?v=3"></script>
+<script src="../assets/js/i18n.js"></script>
+<script>
+APP.boot(function () {
+  const drop = document.getElementById('drop');
+  const files = document.getElementById('files');
+  const parseState = document.getElementById('parseState');
+  const parseBar = document.getElementById('parseBar');
+  const parseHint = document.getElementById('parseHint');
+  const toEditor = document.getElementById('toEditor');
+  const saveDraft = document.getElementById('saveDraft');
+
+  let material = null;   // 当前教材（服务器记录）
+  let pollTimer = null;  // 解析状态轮询
+  let creating = false;
+
+  const fmtSize = function (n) {
+    if (!n) return '0 KB';
+    if (n >= 1024 * 1024) return (n / 1024 / 1024).toFixed(1) + ' MB';
+    return Math.max(1, Math.round(n / 1024)) + ' KB';
+  };
+
+  const fileIcon = function (name) {
+    const ext = (name.split('.').pop() || '').toLowerCase();
+    if (ext === 'pdf') return { text: 'PDF', cls: '' };
+    if (ext === 'ppt' || ext === 'pptx' || ext === 'pptm') return { text: 'PPT', cls: 'file-icon--ppt' };
+    return { text: ext ? ext.toUpperCase().slice(0, 4) : 'FILE', cls: 'file-icon--ppt' };
+  };
+
+  const esc = function (s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  };
+
+  /* ---- 隐藏文件选择框 ---- */
+  const picker = document.createElement('input');
+  picker.type = 'file';
+  picker.accept = '.pdf,.pptx,.pptm,.ppt,.docx,.txt';
+  picker.style.display = 'none';
+  document.body.appendChild(picker);
+  picker.addEventListener('change', function () {
+    if (picker.files && picker.files[0]) startUpload(picker.files[0]);
+    picker.value = '';
+  });
+
+  ['dragenter', 'dragover'].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('is-over'); });
+  });
+  ['dragleave', 'drop'].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('is-over'); });
+  });
+  drop.addEventListener('drop', function (e) {
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) startUpload(f);
+  });
+  drop.addEventListener('click', function (e) {
+    if (e.target.closest('#pickFile')) return;
+    picker.click();
+  });
+  document.getElementById('pickFile').addEventListener('click', function (e) {
+    e.stopPropagation();
+    picker.click();
+  });
+
+  function resetParseUI() {
+    APP.$$('.parse__step').forEach(function (s, idx) {
+      s.classList.remove('is-active', 'is-done');
+      s.querySelector('[data-t]').textContent = '—';
+      s.querySelector('.parse__dot').textContent = String(idx + 1);
+    });
+    parseBar.style.width = '0%';
+    parseState.textContent = '等待上传';
+    parseState.className = 'pill pill--mute';
+    toEditor.classList.add('is-disabled');
+    toEditor.classList.remove('btn--blue');
+  }
+
+  function renderFileRow(name, size) {
+    const icon = fileIcon(name);
+    files.innerHTML = `
+      <div class="file-row">
+        <span class="file-icon ${icon.cls}">${icon.text}</span>
+        <div style="flex:1;min-width:0">
+          <div class="t-s truncate" title="${esc(name)}">${esc(name)}</div>
+          <div class="t-xs t-faint">${fmtSize(size)} · 已上传</div>
+        </div>
+        <span class="pill pill--teal">完成</span>
+      </div>`;
+  }
+
+  function startUpload(file) {
+    const name = file.name || '';
+    if (!/\.(pdf|pptx|pptm|ppt|docx|txt)$/i.test(name)) {
+      APP.ui.toast('仅支持 PDF / PPTX / PPT / DOCX / TXT 文件', { icon: 'warn' });
+      return;
+    }
+    if (file.size > 50 * 1024 * 1024) {
+      APP.ui.toast('教材文件不能超过 50 MB', { icon: 'warn' });
+      return;
+    }
+    if (pollTimer) { clearTimeout(pollTimer); pollTimer = null; }
+    resetParseUI();
+    material = null;
+    const icon = fileIcon(name);
+    files.innerHTML = `
+      <div class="file-row" id="frow">
+        <span class="file-icon ${icon.cls}">${icon.text}</span>
+        <div style="flex:1;min-width:0">
+          <div class="t-s truncate" title="${esc(name)}">${esc(name)}</div>
+          <div class="bar bar--thin" style="margin-top:6px">
+            <div class="bar__fill" id="upBar" style="width:0%"></div>
+          </div>
+        </div>
+        <span class="t-xs t-faint" id="upPct">0%</span>
+      </div>`;
+    parseState.textContent = '上传中';
+    parseState.className = 'pill pill--gold pill--live';
+
+    APP.api.uploadMaterial(file, function (pct) {
+      const bar = document.getElementById('upBar');
+      const p = document.getElementById('upPct');
+      if (bar) bar.style.width = pct + '%';
+      if (p) p.textContent = pct + '%';
+    }).then(function (res) {
+      material = res.material;
+      renderFileRow(name, res.material.size);
+      setTopSteps('parse');
+      APP.ui.toast('上传完成，正在解析教材…', { icon: 'upload', duration: 1800 });
+      pollStatus(res.material.id);
+    }).catch(function (err) {
+      parseState.textContent = '上传失败';
+      parseState.className = 'pill pill--coral';
+      parseHint.textContent = err.message || '上传失败，请重试';
+      APP.ui.toast(err.message || '上传失败', { icon: 'warn', duration: 3200 });
+    });
+  }
+
+  function setTopSteps(phase) {
+    const nodes = APP.$$('.steps .step');
+    const lines = APP.$$('.steps .step__line');
+    const done = phase === 'ready' ? 3 : 2;
+    nodes.forEach(function (n, i) {
+      n.classList.toggle('is-done', i < done);
+      n.classList.toggle('is-now', i === done);
+    });
+    lines.forEach(function (l, i) { l.classList.toggle('is-done', i < done - 1); });
+  }
+
+  function renderSteps(m) {
+    const steps = m.steps || [];
+    APP.$$('.parse__step').forEach(function (s, idx) {
+      const step = steps[idx] || {};
+      s.classList.remove('is-active', 'is-done');
+      const dot = s.querySelector('.parse__dot');
+      const t = s.querySelector('[data-t]');
+      if (step.state === 'done') {
+        s.classList.add('is-done');
+        dot.textContent = '✓';
+        t.textContent = '完成';
+      } else if (step.state === 'active') {
+        s.classList.add('is-active');
+        dot.textContent = String(idx + 1);
+        t.textContent = '处理中';
+      } else {
+        dot.textContent = String(idx + 1);
+        t.textContent = '—';
+      }
+    });
+    parseBar.style.width = (m.progress || 0) + '%';
+  }
+
+  function pollStatus(id) {
+    APP.api.loadMaterial(id).then(function (m) {
+      material = m;
+      renderSteps(m);
+      if (m.status === 'processing') {
+        parseState.textContent = '解析中 ' + (m.progress || 0) + '%';
+        parseState.className = 'pill pill--gold pill--live';
+        pollTimer = setTimeout(function () { pollStatus(id); }, 600);
+        return;
+      }
+      if (m.status === 'failed') {
+        parseState.textContent = '解析失败';
+        parseState.className = 'pill pill--coral';
+        parseHint.textContent = m.error || m.note || '解析失败，请重新上传。';
+        APP.ui.toast('教材解析失败', { icon: 'warn', duration: 3200 });
+        return;
+      }
+      finishParse(m);
+    }).catch(function (err) {
+      parseState.textContent = '状态读取失败';
+      parseState.className = 'pill pill--coral';
+      parseHint.textContent = err.message || '无法读取解析状态';
+    });
+  }
+
+  function finishParse(m) {
+    const s = m.summary || {};
+    parseState.textContent = s.ocr ? 'OCR 识别完成' : (s.blank ? '已生成空白模板' : '解析完成');
+    parseState.className = s.blank ? 'pill pill--gold' : 'pill pill--teal';
+    renderSteps(m);
+    setTopSteps('ready');
+    parseBar.style.width = '100%';
+    if (s.blank) {
+      parseHint.innerHTML = (m.note || '未提取到文字，已生成空白六任务模板。') +
+        '<br>进入编辑页手动录入课文与练习素材后即可发布。';
+    } else if (s.ocr) {
+      parseHint.innerHTML = (m.note || '已通过 OCR 识别扫描版 PDF。') +
+        '<br>进入编辑页校对识别结果后即可发布。';
+    } else {
+      parseHint.innerHTML = `识别到 ${s.paragraph_count || 0} 个段落、${s.sentence_count || 0} 句、` +
+        `${(s.keywords || []).length} 个关键词。已生成六任务框架，进入编辑页校对后即可发布。`;
+    }
+    toEditor.classList.remove('is-disabled');
+    toEditor.classList.add('btn--blue');
+    if (!s.blank) APP.motion.confetti(40);
+    APP.ui.toast(s.ocr ? 'OCR 识别完成，可以进入编辑预览页' : '解析完成，可以进入编辑预览页', { icon: 'check' });
+  }
+
+  /* ---- 第三阶段：真实班级列表 ---- */
+  APP.api.loadTeacherClasses().then(function (list) {
+    const host = document.getElementById('classPick');
+    if (!list.length) {
+      host.innerHTML = '<span class="t-xs t-faint">还没有班级，请先到「班级管理」创建。</span>';
+      return;
+    }
+    host.innerHTML = list.map(function (c) {
+      return `<button class="chip" data-static="1" data-cls="${c.id}">${c.name}
+        <span class="chip__count">${c.member_count}</span></button>`;
+    }).join('');
+    APP.$$('#classPick [data-cls]').forEach(function (c) {
+      c.addEventListener('click', function () {
+        const on = c.classList.toggle('is-on');
+        c.classList.toggle('chip--blue', on);
+      });
+    });
+  }).catch(function () {
+    document.getElementById('classPick').innerHTML = '<span class="t-xs t-faint">班级加载失败</span>';
+  });
+
+  /* 标签切换 */
+  APP.$$('#tagPick [data-tag]').forEach(function (t) {
+    t.addEventListener('click', function () { t.classList.toggle('is-on'); });
+  });
+
+  /* ---- 创建课程：有教材则按解析内容生成，否则沿用示例课模板 ---- */
+  function createAndGo() {
+    if (creating) return;
+    const nameEl = document.getElementById('cname');
+    const descEl = document.getElementById('cdesc');
+    const name = (nameEl.value || '').trim();
+    if (name.length < 2) {
+      nameEl.focus();
+      APP.ui.toast('请填写课程名称（至少 2 个字符）', { icon: 'info' });
+      return;
+    }
+    if (material && material.status === 'processing') {
+      APP.ui.toast('教材还在解析中，请稍候再进入编辑', { icon: 'info', duration: 2600 });
+      return;
+    }
+    const tags = APP.$$('#tagPick [data-tag].is-on').map(function (t) { return t.dataset.tag; });
+    const classIds = APP.$$('#classPick [data-cls].is-on').map(function (c) { return parseInt(c.dataset.cls, 10); });
+    const desc = (descEl.value || '').trim();
+    creating = true;
+    APP.ui.toast('正在生成课程…', { icon: 'save', duration: 1200 });
+
+    const done = function (res) {
+      APP.ui.toast('已生成课程草稿，进入编辑器校对', { icon: 'check' });
+      location.href = 'editor.html?id=' + encodeURIComponent(res.course_id || (res.course && res.course.id));
+    };
+    const fail = function (err) {
+      creating = false;
+      APP.ui.toast(err.message || '创建失败', { icon: 'warn', duration: 3600 });
+    };
+
+    if (material && material.status === 'ready') {
+      APP.api.createCourseFromMaterial(material.id, {
+        name: name, description: desc, tags: tags, class_ids: classIds
+      }).then(done).catch(fail);
+    } else {
+      APP.api.createCourse({
+        name: name,
+        description: desc,
+        tags: tags,
+        template_id: 'l1',
+        class_ids: classIds
+      }).then(function (res) {
+        location.href = 'editor.html?id=' + encodeURIComponent(res.course.id);
+      }).catch(fail);
+    }
+  }
+
+  saveDraft.addEventListener('click', createAndGo);
+  toEditor.addEventListener('click', function (e) {
+    e.preventDefault();
+    createAndGo();
+  });
+
+  /* 支持从素材库带入：create.html?material=ID */
+  const mid = new URLSearchParams(location.search).get('material');
+  if (mid) {
+    APP.api.loadMaterial(mid).then(function (m) {
+      material = m;
+      resetParseUI();
+      renderFileRow(m.name, m.size);
+      renderSteps(m);
+      if (m.status === 'processing') {
+        pollStatus(m.id);
+      } else if (m.status === 'ready') {
+        finishParse(m);
+      }
+    }).catch(function () {});
+  }
+});
+</script>
+
+</body>
+</html>

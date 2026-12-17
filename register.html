@@ -1,0 +1,163 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>学生注册 · 听说课堂</title>
+<link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/pages.css">
+<link rel="stylesheet" href="assets/css/glass.css">
+<link rel="stylesheet" href="assets/css/motion.css">
+<link rel="stylesheet" href="assets/css/mobile.css">
+</head>
+<body data-role="student" data-bg="student" data-base="" data-page="学生注册">
+
+<div id="bg"></div>
+
+<div class="auth">
+  <div class="auth__wrap">
+    <div class="auth__card glass" data-reveal>
+      <div class="row" style="align-items:flex-start"><a class="auth__brand" href="index.html" style="margin-bottom:0">
+        <span class="brand__mark">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 13.5c2.2 0 2.2-5 4.4-5s2.2 8 4.4 8 2.2-6 4.4-6 1.6 3 2.8 3"/>
+          </svg>
+        </span>
+        <span>
+          <span class="brand__name">听说课堂</span>
+          <span class="brand__sub">TINGSHUO CLASSROOM · 学生端</span>
+        </span>
+      </a>
+      <span class="spacer"></span>
+      <button class="lang" data-lang-toggle title="切换语言 / Đổi ngôn ngữ" aria-label="切换语言">
+        <span data-lang-zh class="is-on">中</span><span data-lang-vi>越</span>
+      </button>
+      </div>
+
+      <div class="auth__title">注册学生账号</div>
+      <p class="auth__sub">
+        填写以下信息创建你的学习账号（仅用于课堂学习）。<br>
+        <span style="color:var(--ink-4)">Điền thông tin để tạo tài khoản học tập của bạn.</span>
+      </p>
+
+      <form class="auth__form" id="registerForm" novalidate>
+        <div class="auth__row">
+          <label class="auth__label" for="rgUser">登录账号 <span class="req">*</span></label>
+          <input class="input auth__input" id="rgUser" name="username" autocomplete="username"
+                 placeholder="3-64 位字母、数字或下划线，例如：lan2024">
+        </div>
+
+        <div class="auth__row">
+          <label class="auth__label" for="rgName">学生姓名 <span class="req">*</span></label>
+          <input class="input auth__input" id="rgName" name="display_name" autocomplete="name"
+                 placeholder="例如：阮氏兰">
+        </div>
+
+        <div class="auth__row">
+          <label class="auth__label" for="rgPass">密码 <span class="req">*</span></label>
+          <input class="input auth__input" id="rgPass" name="password" type="password"
+                 autocomplete="new-password" placeholder="至少 8 位，含字母和数字/符号">
+        </div>
+
+        <div class="auth__row">
+          <label class="auth__label" for="rgPass2">确认密码 <span class="req">*</span></label>
+          <input class="input auth__input" id="rgPass2" name="password2" type="password"
+                 autocomplete="new-password" placeholder="请再次输入密码">
+        </div>
+
+        <div id="regError" style="display:none;margin:-4px 0 12px;padding:9px 12px;border-radius:10px;
+             background:rgba(220,80,80,.10);color:#b42318;font-size:13px;line-height:1.5"></div>
+
+        <button class="btn btn--primary auth__submit" type="submit" data-magnet="3">
+          注册并进入课堂
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"
+               stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6.5 18.5 12 13 17.5"/></svg>
+        </button>
+      </form>
+
+      <div class="auth__divider">已有账号？</div>
+
+      <a class="btn auth__test" href="login.html">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"
+             stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 5.5h3.5A1.5 1.5 0 0 1 20 7v10a1.5 1.5 0 0 1-1.5 1.5H15"/><path d="M11 8.5 14.5 12 11 15.5M4 12h10.5"/>
+        </svg>
+        返回学生登录
+      </a>
+
+      <div class="auth__foot">
+        <a href="index.html">← 返回入口</a>
+        <span class="spacer"></span>
+        <a href="teacher/login.html">教师登录 →</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/shell.js?v=3"></script>
+<script src="assets/js/motion.js"></script>
+<script src="assets/js/ui.js?v=3"></script>
+<script src="assets/js/i18n.js"></script>
+<script>
+APP.boot(function () {
+  var form = document.getElementById('registerForm');
+  var userEl = document.getElementById('rgUser');
+  var nameEl = document.getElementById('rgName');
+  var passEl = document.getElementById('rgPass');
+  var pass2El = document.getElementById('rgPass2');
+  var errEl = document.getElementById('regError');
+  var btn = form.querySelector('button[type="submit"]');
+
+  function showError(msg) {
+    errEl.textContent = msg;
+    errEl.style.display = 'block';
+  }
+  function markError(el) {
+    el.classList.remove('is-error');
+    void el.offsetWidth;
+    el.classList.add('is-error');
+    el.focus();
+    el.addEventListener('input', function () { el.classList.remove('is-error'); }, { once: true });
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    errEl.style.display = 'none';
+    var username = userEl.value.trim();
+    var displayName = nameEl.value.trim();
+    var password = passEl.value;
+    var password2 = pass2El.value;
+
+    if (!/^[A-Za-z0-9_]{3,64}$/.test(username)) {
+      markError(userEl); showError('登录账号需为 3-64 位字母、数字或下划线'); return;
+    }
+    if (!displayName) { markError(nameEl); showError('请填写学生姓名'); return; }
+    if (password.length < 8) { markError(passEl); showError('密码至少 8 位'); return; }
+    if (password !== password2) { markError(pass2El); showError('两次输入的密码不一致'); return; }
+
+    btn.disabled = true;
+    APP.motion.busy(true);
+    APP.auth.register({ username: username, display_name: displayName, password: password })
+      .then(function () {
+        /* 注册成功后自动登录，进入学习首页 */
+        return APP.auth.login(username, password);
+      })
+      .then(function (u) {
+        APP.ui.toast('注册成功，欢迎你，' + (u.display_name || u.username), { icon: 'check', duration: 1400 });
+        setTimeout(function () { location.replace('student/home.html?v=3'); }, 480);
+      })
+      .catch(function (err) {
+        btn.disabled = false;
+        APP.motion.busy(false);
+        var msg = (err && err.message) || '注册失败，请稍后重试';
+        showError(msg);
+        APP.ui.toast(msg, { icon: 'warn', duration: 2400 });
+      });
+  });
+});
+</script>
+</body>
+</html>

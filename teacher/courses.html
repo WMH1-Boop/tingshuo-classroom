@@ -1,0 +1,299 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>课程管理 · 听说课堂</title>
+<link rel="stylesheet" href="../assets/css/app.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/pages.css">
+<link rel="stylesheet" href="../assets/css/glass.css">
+<link rel="stylesheet" href="../assets/css/motion.css">
+<link rel="stylesheet" href="../assets/css/mobile.css">
+</head>
+<body data-role="teacher" data-active="courses" data-bg="teacher" data-base="../" data-page="课程管理">
+
+<div id="bg"></div>
+<div class="app">
+  <aside id="sidebar"></aside>
+  <div class="app__main">
+    <header id="topbar"></header>
+
+    <main class="content">
+      <div class="page-head">
+        <div class="page-head__text">
+          <div class="kicker">Courses · 课程管理</div>
+          <h1 class="page-title">课程<span class="accent">管理</span></h1>
+          <p class="page-desc">
+            示例课与自建课在同一套卡片里管理：示例课原件不可删除，复制后可自由改编。下架后学生无法继续练习，可重新编辑再发布。
+          </p>
+        </div>
+        <div class="page-head__actions">
+          <div class="filters">
+            <button class="chip is-on" data-group="st" data-st="all">全部 <span class="chip__count" data-c="all">0</span></button>
+            <button class="chip" data-group="st" data-st="已发布">已发布 <span class="chip__count" data-c="已发布">0</span></button>
+            <button class="chip" data-group="st" data-st="待完善">待完善 <span class="chip__count" data-c="待完善">0</span></button>
+            <button class="chip" data-group="st" data-st="草稿">草稿 <span class="chip__count" data-c="草稿">0</span></button>
+            <button class="chip" data-group="st" data-st="已下架">已下架 <span class="chip__count" data-c="已下架">0</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="row" style="gap:10px;margin-bottom:14px" data-reveal>
+        <div class="row" style="gap:8px;flex:1;max-width:360px">
+          <span class="t-xs t-faint">搜索</span>
+          <input class="input input--sm" id="q" placeholder="课程名称 / 标签" style="flex:1">
+        </div>
+        <span class="spacer"></span>
+        <span class="t-xs t-faint" id="count">正在加载…</span>
+        <a class="btn btn--blue btn--sm" href="create.html">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          新建课程
+        </a>
+      </div>
+
+      <div class="stack-s" id="list"></div>
+
+      <section class="panel" data-reveal style="margin-top:16px">
+        <div class="panel__body">
+          <div class="t-xs t-faint ls-wide" style="letter-spacing:.14em;margin-bottom:12px">课程状态说明</div>
+          <div class="grid grid--4" style="gap:12px">
+            <div class="edit-row" style="align-items:flex-start">
+              <span class="pill pill--mute">草稿</span>
+              <span class="edit-row__text t-xs t-dim" style="line-height:1.7">已保存但尚未检查，学生不可见</span>
+            </div>
+            <div class="edit-row" style="align-items:flex-start">
+              <span class="pill pill--gold">待完善</span>
+              <span class="edit-row__text t-xs t-dim" style="line-height:1.7">发布检查未通过，需补齐内容后重新发布</span>
+            </div>
+            <div class="edit-row" style="align-items:flex-start">
+              <span class="pill pill--teal">已发布</span>
+              <span class="edit-row__text t-xs t-dim" style="line-height:1.7">公共示例课全员可学；教师课仅绑定班级学生可练习</span>
+            </div>
+            <div class="edit-row" style="align-items:flex-start">
+              <span class="pill pill--coral">已下架</span>
+              <span class="edit-row__text t-xs t-dim" style="line-height:1.7">学生无法继续练习，可重新编辑后再次发布</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer id="foot"></footer>
+  </div>
+</div>
+
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/shell.js?v=3"></script>
+<script src="../assets/js/motion.js"></script>
+<script src="../assets/js/ui.js?v=3"></script>
+<script src="../assets/js/i18n.js"></script>
+<script>
+APP.boot(function () {
+  const stLabel = { draft: '草稿', incomplete: '待完善', published: '已发布', unpublished: '已下架' };
+  const stPill = { '已发布': 'pill--teal', '待完善': 'pill--gold', '草稿': 'pill--mute', '已下架': 'pill--coral' };
+  let all = [];
+  let curSt = 'all';
+  let kw = '';
+
+  function card(c) {
+    const label = stLabel[c.status] || '草稿';
+    const classes = c.classes || [];
+    const publicExample = c.is_template && ['l1', 'l2', 'l3'].indexOf(c.id) >= 0;
+    const editable = !!c.editable;
+    const manageable = !!c.can_manage;
+    const classNames = classes.map(function (cls) { return cls.name; }).join('、');
+    const noDelete = !!c.is_original || !editable;
+    return `
+      <article class="card mgmt card--hover" data-tilt="2" data-id="${c.id}" data-sample="${c.is_template ? '1' : '0'}"
+               data-st="${label}" data-name="${c.name}" data-tags="${(c.tags || []).join(' ')}">
+        <div class="tilt__glare"></div>
+        <div class="mgmt__cover" style="background-image:url(../assets/img/cover/${c.cover}.jpg)"></div>
+        <div class="mgmt__body">
+          <div class="mgmt__title">
+            ${c.name}
+            ${c.is_template ? '<span class="pill pill--teal">公共示例课</span>' : ''}
+            ${c.is_template ? '' : `<span class="pill pill--blue">${c.is_original ? '原有教师课' : '自建课'}</span>`}
+            <span class="pill ${stPill[label]}">${label}</span>
+          </div>
+          <div class="mgmt__meta">
+            <span>${publicExample ? '无需班级分配' : '绑定 ' + classes.length + ' 个班级'}</span>
+            <span>${c.question_count} 道题</span>
+            <span>${c.owner_name ? '归属教师：' + c.owner_name : (c.can_claim ? '首次管理时认领归属' : '系统课程')}</span>
+          </div>
+          <div class="t-xs ${classes.length || publicExample ? 't-dim' : 't-faint'}">${publicExample ? '公共示例课：全部已登录学生可学习' : '分配班级：' + (classNames || '未分配（学生不可见）')}</div>
+          <div class="row row--wrap" style="gap:5px;margin-top:2px">
+            ${(c.tags || []).map(t => `<span class="pill pill--mute" style="height:20px;font-size:10.5px">${t}</span>`).join('')}
+          </div>
+          ${(c.missing && c.missing.length && !c.is_template)
+            ? `<div class="t-xs" style="color:#b42318">待补齐：${c.missing.join('；')}</div>` : ''}
+        </div>
+        <div class="mgmt__actions">
+          <a class="btn btn--xs" href="editor.html?id=${encodeURIComponent(c.id)}&preview=1" target="_blank" rel="noopener">预览</a>
+          <a class="btn btn--xs btn--blue" href="editor.html?id=${encodeURIComponent(c.id)}">${editable ? '编辑' : '查看'}</a>
+          <button class="btn btn--xs" data-act="copy">复制</button>
+          ${manageable
+            ? (c.status === 'published'
+                ? `<button class="btn btn--xs" data-act="off">${c.can_claim ? '认领并下架' : '下架'}</button>`
+                : (c.status === 'unpublished'
+                    ? `<button class="btn btn--xs" data-act="re">${c.can_claim ? '认领并重新发布' : '重新发布'}</button>`
+                    : `<button class="btn btn--xs" data-act="on">${c.can_claim ? '认领并发布' : '发布'}</button>`))
+            : ''}
+          <button class="btn btn--xs btn--danger${noDelete ? ' is-disabled' : ''}" data-act="del"
+            ${noDelete ? 'disabled title="五门原有课程及其他教师的课程不可删除"' : ''}>删除</button>
+        </div>
+      </article>`;
+  }
+
+  function render() {
+    const list = document.getElementById('list');
+    if (!all.length) {
+      list.innerHTML = `<div class="panel"><div class="panel__body" style="padding:26px;text-align:center">
+        <div class="t-s t-bold">还没有课程</div>
+        <div class="t-xs t-faint" style="margin-top:6px">点击右上角「新建课程」，会基于示例课生成六任务框架。</div></div></div>`;
+    } else {
+      list.innerHTML = all.map(card).join('');
+    }
+    const cnt = { all: all.length };
+    all.forEach(function (c) {
+      const l = stLabel[c.status] || '草稿';
+      cnt[l] = (cnt[l] || 0) + 1;
+    });
+    document.querySelectorAll('[data-c]').forEach(function (el) {
+      el.textContent = cnt[el.dataset.c] || 0;
+    });
+    apply();
+  }
+
+  function apply() {
+    let n = 0;
+    APP.$$('.mgmt').forEach(function (el) {
+      const okSt = curSt === 'all' || el.dataset.st === curSt;
+      const okKw = !kw || (el.dataset.name + ' ' + el.dataset.tags).toLowerCase().indexOf(kw) >= 0;
+      const show = okSt && okKw;
+      el.style.display = show ? '' : 'none';
+      if (show) n++;
+    });
+    document.getElementById('count').textContent = '显示 ' + n + ' / ' + all.length + ' 门';
+  }
+
+  function load() {
+    APP.api.loadTeacherCourses().then(function (list) {
+      all = list;
+      render();
+    }).catch(function (err) {
+      document.getElementById('list').innerHTML =
+        `<div class="panel"><div class="panel__body" style="padding:22px;color:#b42318">加载失败：${err.message}</div></div>`;
+      document.getElementById('count').textContent = '加载失败';
+    });
+  }
+
+  document.querySelectorAll('[data-st]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      curSt = b.dataset.st;
+      apply();
+    });
+  });
+  document.getElementById('q').addEventListener('input', function (e) {
+    kw = e.target.value.trim().toLowerCase();
+    apply();
+  });
+
+  function runPublish(id, classIds, republish) {
+    const call = republish ? APP.api.republishCourse : APP.api.publishCourse;
+    return call(id, classIds).then(function () {
+      APP.ui.toast(republish ? '课程已重新发布' : '课程已发布，仅绑定班级的学生可见', { icon: 'send' });
+      load();
+    }).catch(function (err) {
+      APP.ui.toast(err.message, { icon: 'warn', duration: 4000 });
+      load();
+    });
+  }
+
+  function openPublish(id, republish) {
+    const course = all.filter(function (c) { return c.id === id; })[0];
+    if (course && (course.classes || []).length) {
+      runPublish(id, undefined, republish);
+      return;
+    }
+    APP.api.loadTeacherClasses().then(function (classes) {
+      const active = classes.filter(function (cls) { return cls.status !== 'archived'; });
+      if (!active.length) {
+        APP.ui.toast('请先在「班级管理」创建班级，再发布课程', { icon: 'warn', duration: 4000 });
+        return;
+      }
+      APP.ui.showModal({
+        title: republish ? '重新发布课程' : '发布课程',
+        sub: '发布与分配必须同时满足，学生才可学习', icon: 'send',
+        body: `<div class="stack-s">${active.map(function (cls) {
+          return `<label class="edit-row" style="cursor:pointer">
+            <input type="checkbox" data-publish-class="${cls.id}" style="accent-color:var(--teal)">
+            <span class="edit-row__text">${cls.name}</span><span class="t-xs t-faint">${cls.member_count} 名学生</span>
+          </label>`;
+        }).join('')}</div><div id="publishErr" class="t-xs" style="color:#b42318;margin-top:10px"></div>`,
+        actions: [
+          { label: '取消', kind: 'ghost' },
+          { label: republish ? '确认重新发布' : '确认发布', kind: 'blue', onClick: function () {
+            const ids = APP.$$('[data-publish-class]:checked').map(function (el) { return parseInt(el.dataset.publishClass, 10); });
+            if (!ids.length) {
+              document.getElementById('publishErr').textContent = '请至少选择一个班级；保存草稿和分配班级都不等于发布。';
+              return false;
+            }
+            runPublish(id, ids, republish);
+            return true;
+          } }
+        ]
+      });
+    }).catch(function (err) { APP.ui.toast(err.message, { icon: 'warn' }); });
+  }
+
+  document.getElementById('list').addEventListener('click', function (e) {
+    const b = e.target.closest('[data-act]');
+    if (!b) return;
+    const cardEl = b.closest('.mgmt');
+    const id = cardEl.dataset.id;
+    const name = cardEl.dataset.name;
+    const act = b.dataset.act;
+
+    if (act === 'copy') {
+      APP.api.duplicateCourse(id).then(function (res) {
+        APP.ui.toast('已复制为新草稿：' + res.course.name, { icon: 'copy' });
+        load();
+      }).catch(function (err) { APP.ui.toast(err.message, { icon: 'warn' }); });
+    }
+    if (act === 'off') {
+      APP.ui.confirm({
+        title: '下架课程', sub: 'COURSE',
+        body: '下架后学生将无法继续练习「' + name + '」，已有练习记录与录音会被保留。',
+        okLabel: '确认下架',
+        onOk: function () {
+          APP.api.unpublishCourse(id).then(function () {
+            APP.ui.toast('课程已下架，可随时重新发布', { icon: 'eye' });
+            load();
+          }).catch(function (err) { APP.ui.toast(err.message, { icon: 'warn' }); });
+        }
+      });
+    }
+    if (act === 'on') openPublish(id, false);
+    if (act === 're') openPublish(id, true);
+    if (act === 'del') {
+      APP.ui.confirm({
+        title: '删除课程', sub: 'DANGER',
+        body: '删除后不可恢复。仅能删除自己创建、且非示例课原件的课程。确定删除「' + name + '」吗？',
+        okLabel: '永久删除',
+        onOk: function () {
+          APP.api.deleteCourse(id).then(function () {
+            APP.ui.toast('课程已删除', { icon: 'trash' });
+            load();
+          }).catch(function (err) { APP.ui.toast(err.message, { icon: 'warn' }); });
+        }
+      });
+    }
+  });
+
+  load();
+});
+</script>
+</body>
+</html>

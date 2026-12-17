@@ -1,0 +1,392 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>素材库 · 听说课堂</title>
+<link rel="stylesheet" href="../assets/css/app.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/pages.css">
+<link rel="stylesheet" href="../assets/css/glass.css">
+<link rel="stylesheet" href="../assets/css/motion.css">
+<link rel="stylesheet" href="../assets/css/mobile.css">
+</head>
+<body data-role="teacher" data-active="library" data-bg="teacher" data-base="../" data-page="素材库">
+
+<div id="bg"></div>
+<div class="app">
+  <aside id="sidebar"></aside>
+  <div class="app__main">
+    <header id="topbar"></header>
+
+    <main class="content">
+      <div class="page-head">
+        <div class="page-head__text">
+          <div class="kicker">Library · 素材</div>
+          <h1 class="page-title">素材<span class="accent">库</span></h1>
+          <p class="page-desc">
+            统一存储上传的 PDF、课件与音频素材。新建课程时可直接选用，无需重复上传。
+          </p>
+        </div>
+        <div class="page-head__actions">
+          <button class="btn btn--blue" id="upBtn" data-magnet="4">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"
+                 stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4.5M7.5 9 12 4.5 16.5 9"/>
+              <path d="M4.5 15v3.5A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>
+            上传素材
+          </button>
+        </div>
+      </div>
+
+      <section class="grid" style="grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start">
+        <div class="stack-m">
+          <!-- 筛选 -->
+          <section class="panel" data-reveal>
+            <div class="panel__body" style="padding:14px 18px">
+              <div class="row row--wrap" style="gap:10px">
+                <div class="filters" id="typeFilter">
+                  <button class="chip is-on" data-group="type" data-type="all">全部 <span class="chip__count" id="cntAll">0</span></button>
+                  <button class="chip" data-group="type" data-type="PDF">PDF <span class="chip__count" id="cntPDF">0</span></button>
+                  <button class="chip" data-group="type" data-type="PPT">PPT <span class="chip__count" id="cntPPT">0</span></button>
+                  <button class="chip" data-group="type" data-type="AUDIO">音频 <span class="chip__count" id="cntAudio">0</span></button>
+                  <button class="chip" data-group="type" data-type="其他">其他 <span class="chip__count" id="cntOther">0</span></button>
+                </div>
+                <span class="spacer"></span>
+                <input class="input input--sm" id="q" placeholder="搜索素材名称" style="max-width:220px">
+              </div>
+            </div>
+          </section>
+
+          <!-- 素材列表 -->
+          <section class="panel" data-reveal style="--d:.05s">
+            <div class="panel__head">
+              <div class="panel__title">全部素材</div>
+              <span class="spacer"></span>
+              <div class="t-xs t-faint" id="count">共 0 份</div>
+            </div>
+            <div class="panel__body" style="padding-top:10px">
+              <div class="grid grid--2" style="gap:10px" id="assets"></div>
+            </div>
+          </section>
+        </div>
+
+        <aside class="stack-m">
+          <section class="panel" data-reveal>
+            <div class="panel__head"><div class="panel__title">快速上传</div></div>
+            <div class="panel__body" style="padding-top:10px">
+              <div class="drop" id="drop">
+                <span class="drop__icon">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"
+                       stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4.5M7.5 9 12 4.5 16.5 9"/>
+                    <path d="M4.5 15v3.5A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>
+                </span>
+                <div class="t-xs t-dim">拖拽文件到此处</div>
+                <div class="t-xs t-faint">PDF / PPTX / MP3</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel" data-reveal>
+            <div class="panel__head"><div class="panel__title">存储与配额</div></div>
+            <div class="panel__body" style="padding-top:10px">
+              <div class="row" style="justify-content:space-between;margin-bottom:8px">
+                <span class="t-s" id="usedSize">已用 0 MB</span>
+                <span class="t-xs t-faint">/ 2 GB</span>
+              </div>
+              <div class="bar bar--thin bar--blue"><div class="bar__fill" id="usedBar" style="width:0%"></div></div>
+              <div class="hr" style="margin:14px 0"></div>
+              <div class="stack-xs">
+                <div class="row" style="justify-content:space-between">
+                  <span class="t-xs t-dim">PDF</span><span class="t-xs t-num" id="stPdf">0 份</span>
+                </div>
+                <div class="row" style="justify-content:space-between">
+                  <span class="t-xs t-dim">课件</span><span class="t-xs t-num" id="stPpt">0 份</span>
+                </div>
+                <div class="row" style="justify-content:space-between">
+                  <span class="t-xs t-dim">其他</span><span class="t-xs t-num" id="stOther">0 份</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel" data-reveal>
+            <div class="panel__body" style="padding:16px 18px">
+              <div class="row" style="gap:10px;margin-bottom:10px">
+                <span class="quick__icon" style="background:var(--gold-soft);color:#8a6222;width:30px;height:30px;border-radius:9px">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"
+                       stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5 21 19.5H3z"/><path d="M12 10v4"/>
+                    <circle cx="12" cy="16.8" r=".9" fill="currentColor" stroke="none"/></svg>
+                </span>
+                <div class="t-s t-bold">识别质量提示</div>
+              </div>
+              <p class="t-xs t-dim" style="line-height:1.75" id="qualityNote">
+                扫描版图片 PDF 识别效果有限，系统会生成空白模板供手动录入。
+              </p>
+            </div>
+          </section>
+        </aside>
+      </section>
+    </main>
+
+    <footer id="foot"></footer>
+  </div>
+</div>
+
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/shell.js?v=4"></script>
+<script src="../assets/js/motion.js"></script>
+<script src="../assets/js/ui.js?v=3"></script>
+<script src="../assets/js/i18n.js"></script>
+<script>
+APP.boot(function () {
+  var all = [];
+  var type = 'all';
+  var kw = '';
+  var timers = {};
+
+  var typeOf = function (m) {
+    return m.file_type === 'pdf' ? 'PDF' : m.file_type === 'pptx' ? 'PPT' : '其他';
+  };
+  var fmtSize = function (n) {
+    if (!n) return '0 KB';
+    if (n >= 1024 * 1024) return (n / 1024 / 1024).toFixed(1) + ' MB';
+    return Math.max(1, Math.round(n / 1024)) + ' KB';
+  };
+  var fmtDate = function (s) {
+    if (!s) return '';
+    var d = new Date(s);
+    if (isNaN(d.getTime())) return '';
+    return (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日';
+  };
+  var escAttr = function (s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  };
+
+  function statusPill(m) {
+    if (m.status === 'processing') return '<span class="pill pill--gold" style="height:18px;font-size:9.5px">解析中 ' + (m.progress || 0) + '%</span>';
+    if (m.status === 'failed') return '<span class="pill pill--coral" style="height:18px;font-size:9.5px">解析失败</span>';
+    if (m.course_id) return '<span class="pill pill--teal" style="height:18px;font-size:9.5px">已生成课程</span>';
+    if (m.status === 'ready' && m.summary && m.summary.blank) return '<span class="pill pill--gold" style="height:18px;font-size:9.5px">识别偏低</span>';
+    return '<span class="pill pill--blue" style="height:18px;font-size:9.5px">待生成</span>';
+  }
+
+  function card(m) {
+    var t = typeOf(m);
+    var color = t === 'PDF' ? 'var(--coral-soft);color:#ab4934'
+      : t === 'PPT' ? 'var(--gold-soft);color:#8a6222'
+      : 'var(--violet-soft);color:#554a94';
+    var action = '';
+    if (m.course_id) {
+      action = '<a class="btn btn--xs" href="editor.html?id=' + encodeURIComponent(m.course_id) + '">打开课程</a>';
+    } else if (m.status === 'ready') {
+      action = '<button class="btn btn--xs btn--blue" data-gen="' + m.id + '">生成课程</button>';
+    } else {
+      action = '<button class="btn btn--xs" disabled>' + (m.status === 'processing' ? '解析中' : '不可用') + '</button>';
+    }
+    return `
+      <div class="asset">
+        <span class="asset__thumb" style="background:${color}">${t}</span>
+        <div class="asset__main">
+          <div class="t-s truncate" title="${escAttr(m.name)}">${escAttr(m.name)}</div>
+          <div class="t-xs t-faint">${fmtSize(m.size)} · ${fmtDate(m.created_at)} · ${m.course_name ? '课程：' + escAttr(m.course_name) : '未生成课程'}</div>
+        </div>
+        <div class="col" style="gap:5px;align-items:flex-end">
+          ${action}
+          ${statusPill(m)}
+          <button class="btn btn--xs btn--quiet" data-del="${m.id}">删除</button>
+        </div>
+      </div>`;
+  }
+
+  function updateStats() {
+    var pdf = 0, ppt = 0, other = 0, used = 0, blank = 0;
+    all.forEach(function (m) {
+      var t = typeOf(m);
+      if (t === 'PDF') pdf++; else if (t === 'PPT') ppt++; else other++;
+      used += m.size || 0;
+      if (m.summary && m.summary.blank) blank++;
+    });
+    document.getElementById('cntAll').textContent = all.length;
+    document.getElementById('cntPDF').textContent = pdf;
+    document.getElementById('cntPPT').textContent = ppt;
+    document.getElementById('cntAudio').textContent = 0;
+    document.getElementById('cntOther').textContent = other;
+    document.getElementById('usedSize').textContent = '已用 ' + fmtSize(used);
+    document.getElementById('usedBar').style.width = Math.min(100, (used / (2 * 1024 * 1024 * 1024)) * 100).toFixed(1) + '%';
+    document.getElementById('stPdf').textContent = pdf + ' 份';
+    document.getElementById('stPpt').textContent = ppt + ' 份';
+    document.getElementById('stOther').textContent = other + ' 份';
+    document.getElementById('qualityNote').innerHTML = blank
+      ? '扫描版图片 PDF 识别效果有限，系统会生成空白模板供手动录入。当前有 <b>' + blank + '</b> 份素材被标记为「识别率偏低」。'
+      : '扫描版图片 PDF 识别效果有限，系统会生成空白模板供手动录入。';
+  }
+
+  function render() {
+    var list = all.filter(function (m) {
+      var okT = type === 'all' || typeOf(m) === type;
+      var okK = !kw || (m.name || '').toLowerCase().indexOf(kw) >= 0;
+      return okT && okK;
+    });
+    var host = document.getElementById('assets');
+    host.innerHTML = list.length ? list.map(card).join('')
+      : '<div class="t-xs t-faint" style="padding:12px 2px">暂无素材，上传 PDF / PPTX 后会自动解析并可一键生成课程。</div>';
+    document.getElementById('count').textContent = '共 ' + list.length + ' 份';
+    updateStats();
+  }
+
+  function load() {
+    APP.api.loadMaterials().then(function (list) {
+      all = list;
+      render();
+      list.forEach(function (m) { if (m.status === 'processing') watch(m.id); });
+    }).catch(function (err) {
+      document.getElementById('assets').innerHTML =
+        '<div class="t-xs t-faint" style="padding:12px 2px">素材加载失败：' + escAttr(err.message || '') + '</div>';
+    });
+  }
+
+  function watch(id) {
+    if (timers[id]) return;
+    var tick = function () {
+      APP.api.loadMaterial(id).then(function (m) {
+        var idx = -1;
+        for (var i = 0; i < all.length; i++) { if (all[i].id === m.id) { idx = i; break; } }
+        if (idx >= 0) all[idx] = m; else all.unshift(m);
+        render();
+        if (m.status === 'processing') {
+          timers[id] = setTimeout(tick, 800);
+        } else {
+          delete timers[id];
+          if (m.status === 'ready') {
+            APP.ui.toast('「' + m.name + '」解析完成，可生成课程', { icon: 'check', duration: 2600 });
+          }
+        }
+      }).catch(function () { delete timers[id]; });
+    };
+    timers[id] = setTimeout(tick, 800);
+  }
+
+  document.querySelectorAll('[data-type]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      type = b.dataset.type;
+      document.querySelectorAll('[data-type]').forEach(function (x) { x.classList.remove('is-on'); });
+      b.classList.add('is-on');
+      render();
+    });
+  });
+
+  document.getElementById('q').addEventListener('input', function (e) {
+    kw = e.target.value.trim().toLowerCase();
+    render();
+  });
+
+  function openGenerate(m) {
+    APP.ui.showModal({
+      title: '生成课程草稿',
+      sub: m.name,
+      icon: 'copy',
+      body: `
+        <p class="t-s t-dim" style="line-height:1.8;margin-bottom:12px">
+          将根据解析出的课文与关键词生成六任务课程草稿，进入编辑器校对后即可发布。
+        </p>
+        <div class="field">
+          <label class="field__label" for="genName">课程名称</label>
+          <input class="input" id="genName" value="${escAttr((m.name || '').replace(/\.[^.]+$/, ''))}">
+        </div>`,
+      actions: [
+        { label: '取消', kind: 'ghost' },
+        {
+          label: '生成并编辑', kind: 'blue', onClick: function () {
+            var name = (document.getElementById('genName').value || '').trim();
+            if (name.length < 2) {
+              APP.ui.toast('课程名称至少 2 个字符', { icon: 'info' });
+              return false;
+            }
+            APP.api.createCourseFromMaterial(m.id, { name: name }).then(function (res) {
+              location.href = 'editor.html?id=' + encodeURIComponent(res.course_id);
+            }).catch(function (err) {
+              APP.ui.toast(err.message || '生成失败', { icon: 'warn', duration: 3200 });
+            });
+          }
+        }
+      ]
+    });
+  }
+
+  document.getElementById('assets').addEventListener('click', function (e) {
+    var gen = e.target.closest('[data-gen]');
+    if (gen) {
+      var m = all.find(function (x) { return String(x.id) === String(gen.dataset.gen); });
+      if (m) openGenerate(m);
+      return;
+    }
+    var del = e.target.closest('[data-del]');
+    if (!del) return;
+    var target = all.find(function (x) { return String(x.id) === String(del.dataset.del); });
+    if (!target) return;
+    APP.ui.confirm({
+      title: '删除素材',
+      body: '确定删除「' + escAttr(target.name) + '」吗？已生成的课程不会被删除。',
+      okLabel: '删除',
+      onOk: function () {
+        APP.api.deleteMaterial(target.id).then(function () {
+          all = all.filter(function (x) { return x.id !== target.id; });
+          render();
+          APP.ui.toast('素材已删除', { icon: 'check' });
+        }).catch(function (err) {
+          APP.ui.toast(err.message || '删除失败', { icon: 'warn' });
+        });
+      }
+    });
+  });
+
+  /* ---- 真实上传 ---- */
+  var picker = document.createElement('input');
+  picker.type = 'file';
+  picker.accept = '.pdf,.pptx,.pptm,.ppt,.docx,.txt';
+  picker.style.display = 'none';
+  document.body.appendChild(picker);
+  picker.addEventListener('change', function () {
+    if (picker.files && picker.files[0]) startUpload(picker.files[0]);
+    picker.value = '';
+  });
+
+  function startUpload(file) {
+    if (!/\.(pdf|pptx|pptm|ppt|docx|txt)$/i.test(file.name || '')) {
+      APP.ui.toast('仅支持 PDF / PPTX / PPT / DOCX / TXT 文件', { icon: 'warn' });
+      return;
+    }
+    if (file.size > 50 * 1024 * 1024) {
+      APP.ui.toast('教材文件不能超过 50 MB', { icon: 'warn' });
+      return;
+    }
+    APP.ui.toast('正在上传「' + file.name + '」…', { icon: 'upload', duration: 1600 });
+    APP.api.uploadMaterial(file).then(function (res) {
+      all.unshift(res.material);
+      render();
+      watch(res.material.id);
+      APP.ui.toast('上传完成，正在解析…', { icon: 'check', duration: 1800 });
+    }).catch(function (err) {
+      APP.ui.toast(err.message || '上传失败', { icon: 'warn', duration: 3200 });
+    });
+  }
+
+  var drop = document.getElementById('drop');
+  ['dragenter', 'dragover'].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('is-over'); });
+  });
+  ['dragleave', 'drop'].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('is-over'); });
+  });
+  drop.addEventListener('drop', function (e) {
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) startUpload(f);
+  });
+  drop.addEventListener('click', function () { picker.click(); });
+  document.getElementById('upBtn').addEventListener('click', function () { picker.click(); });
+
+  load();
+});
+</script>
+</body>
+</html>

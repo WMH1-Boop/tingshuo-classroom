@@ -1,0 +1,160 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>学习测评 · 听说课堂</title>
+<link rel="stylesheet" href="../assets/css/app.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/pages.css">
+<link rel="stylesheet" href="../assets/css/glass.css">
+<link rel="stylesheet" href="../assets/css/motion.css">
+<link rel="stylesheet" href="../assets/css/mobile.css">
+</head>
+<body data-role="student" data-active="assessment" data-bg="assessment" data-base="../" data-page="学习测评">
+
+<div id="bg"></div>
+<div class="app">
+  <aside id="sidebar"></aside>
+  <div class="app__main">
+    <header id="topbar"></header>
+
+    <main class="content">
+      <div class="page-head">
+        <div class="page-head__text">
+          <div class="kicker">Assessment · 测评</div>
+          <h1 class="page-title">学习<span class="accent">测评</span></h1>
+          <p class="page-desc">
+            单元小测即时出分并逐题解析；阶段报告只做纵向自我对比，不排名、不公开。
+          </p>
+        </div>
+        <div class="page-head__actions">
+          <a class="btn btn--ghost" href="workshop.html">去专项工坊</a>
+          <a class="btn btn--primary" href="courses.html" data-magnet="4">回课文列表</a>
+        </div>
+      </div>
+
+      <!-- 小测 + 报告摘要 -->
+      <section class="grid grid--2" data-reveal>
+        <div class="quiz-card">
+          <div class="quiz-card__bg"></div>
+          <div class="row" style="gap:9px;margin-bottom:14px">
+            <span class="pill pill--violet" id="quizCourse">第 1 课</span>
+            <span class="t-xs t-faint">听力客观题 · 后端判分</span>
+          </div>
+          <div class="t-xl t-bold" style="letter-spacing:-.02em">单元小测</div>
+          <p class="t-s t-dim" id="quizSummary" style="margin-top:8px;line-height:1.75">
+            正在读取本课题目…
+          </p>
+          <div class="row row--wrap" style="gap:8px;margin-top:16px">
+            <span class="pill" id="quizCountPill">客观题</span>
+            <span class="pill">后端判分</span>
+          </div>
+          <div class="row" style="gap:12px;margin-top:20px;align-items:flex-end">
+            <div>
+              <div class="t-xs t-faint">最近成绩</div>
+              <div class="t-num t-2xl" style="line-height:1.1">—<span class="t-s t-faint">/100</span></div>
+            </div>
+            <span class="spacer"></span>
+            <button class="btn btn--primary" id="startQuiz" data-magnet="3">开始小测</button>
+          </div>
+        </div>
+
+        <div class="quiz-card">
+          <div class="quiz-card__bg" style="background:radial-gradient(circle,rgba(21,127,118,.18),transparent 68%)"></div>
+          <div class="row" style="gap:9px;margin-bottom:14px">
+            <span class="pill pill--teal">阶段测评报告</span>
+            <span class="t-xs t-faint" style="margin-left:auto">真实记录</span>
+          </div>
+          <div class="row" style="gap:18px;align-items:flex-end">
+            <div>
+              <div class="score-big"><span>—</span><small>分</small></div>
+              <div class="t-xs t-teal" style="margin-top:6px">最近一次真实小测</div>
+            </div>
+            <div style="flex:1;min-width:0">
+              <div class="t-s t-faint">真实历史对比</div>
+              <div class="t-xs t-faint" id="scoreCompare" style="margin-top:8px;line-height:1.7">正在读取小测记录…</div>
+            </div>
+          </div>
+          <div class="row" style="gap:8px;margin-top:18px">
+            <span class="pill pill--mute">不排名</span>
+            <span class="pill pill--mute">仅自己可见</span>
+            <span class="spacer"></span>
+            <button class="btn btn--sm" id="reportBtn">查看完整报告</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 五维 + 曲线 -->
+      <section class="panel" data-reveal style="--d:.06s;margin-top:16px">
+        <div class="panel__head">
+          <div class="panel__title">能力变化</div>
+          <span class="spacer"></span>
+          <span class="t-xs t-faint">左侧为六项任务正确率，右侧为小测成绩曲线</span>
+        </div>
+        <div class="panel__body">
+          <div class="report-grid">
+            <div>
+              <div class="t-xs t-faint" style="margin-bottom:12px">六项任务正确率（浅色为前半程）</div>
+              <div class="stack-s" id="dimBars"></div>
+            </div>
+            <div>
+              <div class="t-xs t-faint" style="margin-bottom:12px">综合分进步曲线</div>
+              <div id="trend"></div>
+              <div class="row" style="gap:10px;margin-top:10px">
+                <span class="pill pill--teal pill--live"><span class="pill__dot"></span>仅显示真实记录</span>
+                <span class="t-xs t-faint">纵向自我对比，不做班级排名</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 错题 + 建议 -->
+      <section class="grid grid--2" data-reveal style="--d:.1s;margin-top:16px">
+        <div class="panel" style="display:flex;flex-direction:column">
+          <div class="panel__head">
+            <div class="panel__title">最近错题清单</div>
+            <span class="spacer"></span>
+            <span class="pill pill--coral" id="wrongPill">—</span>
+          </div>
+          <div class="panel__body" style="padding-top:12px;flex:1">
+            <div class="stack-xs" id="wrongList"></div>
+          </div>
+          <div class="panel__foot">
+            <span class="t-xs t-faint">错题已同步到工坊错题营</span>
+            <span class="spacer"></span>
+            <a class="btn btn--sm" href="workshop.html">去错题营</a>
+          </div>
+        </div>
+
+        <div class="panel" style="display:flex;flex-direction:column">
+          <div class="panel__head">
+            <div class="panel__title">学习建议</div>
+            <span class="spacer"></span>
+            <span class="pill pill--gold">—</span>
+          </div>
+          <div class="panel__body" style="padding-top:12px;flex:1">
+            <div class="stack-s" id="advice"></div>
+          </div>
+          <div class="panel__foot">
+            <span class="t-xs t-faint">由错题分布自动生成</span>
+            <span class="spacer"></span>
+            <a class="btn btn--sm btn--primary" href="workshop.html">按建议练</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer id="foot"></footer>
+  </div>
+</div>
+
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/shell.js?v=5"></script>
+<script src="../assets/js/motion.js"></script>
+<script src="../assets/js/ui.js?v=3"></script>
+<script src="../assets/js/i18n.js"></script>
+<script src="../assets/js/assessment.js?v=8"></script>
+</body>
+</html>

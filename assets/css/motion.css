@@ -1,0 +1,247 @@
+@charset "UTF-8";
+/* ==========================================================================
+   动效层：入场 / 倾斜 / 视差 / 磁吸 / 数字滚动 / 装饰动效
+   所有动效只改 transform 与 opacity，避免布局抖动
+   ========================================================================== */
+
+/* ---------- 滚动入场 ---------- */
+/* 元素初始隐藏由 JS 添加 .reveal 后立即观测，避免"闪一下" */
+
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition:
+    opacity .9s var(--e-out) var(--d, 0s),
+    transform .95s var(--e-out) var(--d, 0s);
+  will-change: opacity, transform;
+}
+
+.reveal.is-in { opacity: 1; transform: none; }
+
+.reveal--left { transform: translate3d(-24px, 0, 0); }
+.reveal--right { transform: translate3d(24px, 0, 0); }
+.reveal--scale { transform: scale(.96); }
+.reveal--blur { filter: blur(6px); transition: opacity .9s var(--e-out) var(--d, 0s), transform .95s var(--e-out) var(--d, 0s), filter .9s var(--e-out) var(--d, 0s); }
+.reveal--blur.is-in { filter: blur(0); }
+
+/* 分隔线生长 */
+.reveal-line { transform: scaleX(0); transform-origin: left; transition: transform 1.1s var(--e-out) var(--d, 0s); }
+.reveal-line.is-in { transform: scaleX(1); }
+
+/* ---------- 页面整体入场 ---------- */
+
+@keyframes pageIn {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: none; }
+}
+
+.content > * { animation: pageIn .7s var(--e-out) both; }
+.content > *:nth-child(2) { animation-delay: .06s; }
+.content > *:nth-child(3) { animation-delay: .12s; }
+.content > *:nth-child(4) { animation-delay: .18s; }
+.content > *:nth-child(5) { animation-delay: .24s; }
+.content > *:nth-child(n+6) { animation-delay: .28s; }
+
+/* 由滚动观测接管的元素不再走整页入场，避免透明度互相覆盖 */
+.content > .reveal,
+.content > .reveal-line,
+.content > .stagger { animation: none !important; }
+
+/* ---------- 3D 倾斜 ---------- */
+
+.tilt {
+  transform-style: preserve-3d;
+  transform:
+    perspective(1000px)
+    rotateX(var(--rx, 0deg))
+    rotateY(var(--ry, 0deg))
+    translate3d(0, var(--ty, 0px), 0)
+    scale(var(--sc, 1));
+  transition: transform .45s var(--e-out), box-shadow .45s var(--e-out);
+  will-change: transform;
+}
+
+.tilt.is-tracking { transition: transform .08s linear, box-shadow .45s var(--e-out); }
+
+/* 跟随光斑 */
+.tilt__glare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .4s var(--e-out);
+  background: radial-gradient(
+    280px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, .85),
+    rgba(255, 255, 255, .2) 42%,
+    transparent 68%
+  );
+  mix-blend-mode: soft-light;
+  z-index: 5;
+}
+.tilt:hover .tilt__glare { opacity: 1; }
+
+/* 抬升 */
+.lift { transition: transform .45s var(--e-out), box-shadow .45s var(--e-out); }
+.lift:hover { transform: translateY(-4px); }
+
+/* ---------- 磁吸按钮 ---------- */
+
+.magnet { transition: transform .4s var(--e-out); will-change: transform; }
+.magnet.is-tracking { transition: transform .1s linear; }
+
+/* ---------- 数字滚动 ---------- */
+.count { font-variant-numeric: tabular-nums; }
+
+/* ---------- 装饰动效 ---------- */
+
+/* 漂浮 */
+@keyframes floaty {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+.floaty { animation: floaty 6s var(--e-in-out) infinite; }
+.floaty--slow { animation-duration: 9s; }
+.floaty--rev { animation-direction: reverse; }
+
+/* 呼吸光 */
+@keyframes breathe {
+  0%, 100% { opacity: .5; transform: scale(1); }
+  50% { opacity: .85; transform: scale(1.05); }
+}
+.breathe { animation: breathe 5s var(--e-in-out) infinite; }
+
+/* 训练链条的流动虚线 */
+.flow-line {
+  position: relative;
+  height: 1px;
+  background-image: linear-gradient(90deg, rgba(21, 127, 118, .4) 50%, transparent 0);
+  background-size: 9px 1px;
+  background-repeat: repeat-x;
+  animation: flowDash 22s linear infinite;
+}
+@keyframes flowDash { to { background-position: 180px 0; } }
+
+/* 旋转光环 */
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { animation: spin 22s linear infinite; }
+.spin--rev { animation-direction: reverse; }
+
+/* 打字机光标 */
+.caret::after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 3px;
+  background: currentColor;
+  vertical-align: -.1em;
+  animation: caretBlink 1.1s steps(2) infinite;
+}
+@keyframes caretBlink { 50% { opacity: 0; } }
+
+/* 逐字入场 */
+.split span {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(14px) rotate(2deg);
+  animation: charIn .8s var(--e-out) forwards;
+  animation-delay: var(--d, 0s);
+}
+@keyframes charIn { to { opacity: 1; transform: none; } }
+
+/* 描边绘制 */
+.draw-path { stroke-dasharray: var(--len, 400); stroke-dashoffset: var(--len, 400); }
+.is-in .draw-path, .draw-path.is-in { animation: drawLine2 1.6s var(--e-out) forwards .15s; }
+@keyframes drawLine2 { to { stroke-dashoffset: 0; } }
+
+/* 骨架屏微光 */
+@keyframes shimmer { to { background-position: 200% 0; } }
+.shimmer {
+  background: linear-gradient(90deg, rgba(15, 26, 38, .05) 25%, rgba(255, 255, 255, .5) 50%, rgba(15, 26, 38, .05) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
+/* 通知徽标弹跳 */
+@keyframes badgePop {
+  0% { transform: scale(.4); opacity: 0; }
+  60% { transform: scale(1.12); }
+  100% { transform: scale(1); opacity: 1; }
+}
+.pop { animation: badgePop .55s var(--e-spring) both; }
+
+/* 高亮扫过（新内容提示） */
+@keyframes highlightSweep {
+  0% { box-shadow: 0 0 0 0 rgba(21, 127, 118, 0); }
+  30% { box-shadow: 0 0 0 4px rgba(21, 127, 118, .18); }
+  100% { box-shadow: 0 0 0 0 rgba(21, 127, 118, 0); }
+}
+.pulse-once { animation: highlightSweep 1.6s var(--e-out) 2; }
+
+/* 拖拽中的泳道 */
+.lane__track.is-dragging { cursor: grabbing; scroll-snap-type: none; }
+.lane__track.is-dragging > * { pointer-events: none; }
+.lane__track { cursor: grab; }
+
+/* 卡片交错 */
+.stagger > * { animation: pageIn .75s var(--e-out) both; }
+.stagger > *:nth-child(1) { animation-delay: .04s; }
+.stagger > *:nth-child(2) { animation-delay: .1s; }
+.stagger > *:nth-child(3) { animation-delay: .16s; }
+.stagger > *:nth-child(4) { animation-delay: .22s; }
+.stagger > *:nth-child(5) { animation-delay: .28s; }
+.stagger > *:nth-child(6) { animation-delay: .34s; }
+.stagger > *:nth-child(7) { animation-delay: .4s; }
+.stagger > *:nth-child(8) { animation-delay: .46s; }
+
+/* 抽屉/弹窗内部元素依次出现 */
+.late > * { animation: pageIn .6s var(--e-out) both; }
+.late > *:nth-child(1) { animation-delay: .08s; }
+.late > *:nth-child(2) { animation-delay: .14s; }
+.late > *:nth-child(3) { animation-delay: .2s; }
+.late > *:nth-child(4) { animation-delay: .26s; }
+.late > *:nth-child(5) { animation-delay: .32s; }
+
+/* ---------- 侧边栏导航指示器 ---------- */
+
+.nav__item { transform-origin: left center; }
+.nav__item.is-active { animation: navIn .5s var(--e-out); }
+@keyframes navIn {
+  0% { transform: translateX(-4px); }
+  100% { transform: none; }
+}
+
+/* ---------- 顶部进度条（页面切换/解析） ---------- */
+
+.topline {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 100%;
+  transform-origin: left;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, var(--teal), #6fd6c6, var(--teal));
+  z-index: 300;
+  opacity: 0;
+  transition: transform .4s var(--e-out), opacity .3s;
+}
+.topline.is-busy { opacity: 1; transition: transform 2.4s cubic-bezier(.2, .8, .2, 1), opacity .2s; transform: scaleX(.82); }
+
+/* ---------- 无障碍：尊重减少动效偏好 ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal, .reveal-line { opacity: 1 !important; transform: none !important; filter: none !important; }
+  .split span { opacity: 1 !important; transform: none !important; }
+  .content > * { animation: none !important; }
+}

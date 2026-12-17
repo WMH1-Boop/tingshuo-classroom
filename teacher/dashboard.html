@@ -1,0 +1,275 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>工作台 · 听说课堂</title>
+<link rel="stylesheet" href="../assets/css/app.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/pages.css">
+<link rel="stylesheet" href="../assets/css/glass.css">
+<link rel="stylesheet" href="../assets/css/motion.css">
+<link rel="stylesheet" href="../assets/css/mobile.css">
+</head>
+<body data-role="teacher" data-active="dashboard" data-bg="teacher" data-base="../" data-page="工作台">
+
+<div id="bg"></div>
+<div class="app">
+  <aside id="sidebar"></aside>
+  <div class="app__main">
+    <header id="topbar"></header>
+
+    <main class="content">
+      <div class="page-head">
+        <div class="page-head__text">
+          <div class="kicker">Teacher Dashboard</div>
+          <h1 class="page-title">王老师，有 <span class="accent" id="pendingHero">14</span> 条录音等你批</h1>
+          <p class="page-desc">
+            今日待批阅 <b id="pendingDesc">14</b> 条、待完善课程 2 门。中文 2024 级 1 班完成率 68%，较上周 +6%。
+          </p>
+        </div>
+        <div class="page-head__actions">
+          <a class="btn btn--ghost" href="reports.html">数据报表</a>
+          <a class="btn btn--blue" href="create.html" data-magnet="4">
+            新建课程
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"
+                 stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- 泳道 01：数据概览 -->
+      <section class="lane lane--fill" data-reveal style="--lane-c:var(--blue)">
+        <div class="lane__rail">
+          <div class="lane__no">01 / 概览</div>
+          <h3 class="lane__title">关键数据</h3>
+          <p class="lane__desc">实时汇总 · 点击任一卡片进入对应管理页</p>
+          <div class="lane__meta"><b>6</b><i>项</i><span>指标</span></div>
+        </div>
+        <div class="lane__body">
+          <div class="lane__track" id="kpis" style="--col:150px;--col-max:222px"></div>
+        </div>
+      </section>
+
+      <!-- 泳道 02：待办 -->
+      <section class="lane lane--fill" data-reveal style="--lane-c:var(--coral)">
+        <div class="lane__rail">
+          <div class="lane__no">02 / 待办</div>
+          <h3 class="lane__title">等你处理</h3>
+          <p class="lane__desc">待批阅录音与待完善课程，按等待时长排序</p>
+          <div class="lane__meta"><b id="todoTotal">16</b><i>项</i><span>待处理</span></div>
+        </div>
+        <div class="lane__body">
+          <div class="lane__track">
+            <div class="card" style="padding:0;overflow:hidden;display:flex;flex-direction:column">
+              <div class="row" style="padding:14px 16px;border-bottom:1px solid var(--line-2)">
+                <span class="quick__icon" style="background:var(--coral-soft);color:#ab4934;width:28px;height:28px;border-radius:9px">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"
+                       stroke-linecap="round"><path d="M12 3.5a2.8 2.8 0 0 1 2.8 2.8v5.2a2.8 2.8 0 0 1-5.6 0V6.3A2.8 2.8 0 0 1 12 3.5z"/>
+                    <path d="M6 11.2a6 6 0 0 0 12 0M12 17.2V20M9 20h6"/></svg>
+                </span>
+                <div class="t-s t-bold" style="flex:1">待批阅录音</div>
+                <span class="pill pill--coral" id="todoPill">14</span>
+              </div>
+              <div class="list" id="todoRec" style="padding:6px"></div>
+              <div style="padding:0 14px 14px;margin-top:auto">
+                <a class="btn btn--sm btn--block" href="review.html">去批阅</a>
+              </div>
+            </div>
+
+            <div class="card" style="padding:0;overflow:hidden;display:flex;flex-direction:column">
+              <div class="row" style="padding:14px 16px;border-bottom:1px solid var(--line-2)">
+                <span class="quick__icon" style="background:var(--gold-soft);color:#8a6222;width:28px;height:28px;border-radius:9px">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"
+                       stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5 21 19.5H3z"/><path d="M12 10v4"/>
+                    <circle cx="12" cy="16.8" r=".9" fill="currentColor" stroke="none"/></svg>
+                </span>
+                <div class="t-s t-bold" style="flex:1">待完善课程</div>
+                <span class="pill pill--gold">2</span>
+              </div>
+              <div class="list" style="padding:6px">
+                <div class="list__row">
+                  <div class="list__main">
+                    <div class="t-s t-bold">第 5 课 城市与乡村</div>
+                    <div class="t-xs t-faint">扫描版 PDF 识别率偏低 · 语音感知任务为空</div>
+                  </div>
+                  <a class="btn btn--sm btn--quiet" href="editor.html">补录</a>
+                </div>
+                <div class="list__row">
+                  <div class="list__main">
+                    <div class="t-s t-bold">补充课 数字与价格</div>
+                    <div class="t-xs t-faint">篇章听读任务未生成 · 需手动录入课文</div>
+                  </div>
+                  <a class="btn btn--sm btn--quiet" href="editor.html">补录</a>
+                </div>
+              </div>
+              <div style="padding:0 14px 14px;margin-top:auto">
+                <a class="btn btn--sm btn--block" href="courses.html">去课程管理</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 泳道 03：快捷入口 -->
+      <section class="lane" data-reveal style="--lane-c:var(--violet)">
+        <div class="lane__rail">
+          <div class="lane__no">03 / 快捷</div>
+          <h3 class="lane__title">常用操作</h3>
+          <p class="lane__desc">六个入口，覆盖课程生产与教学管理</p>
+          <div class="lane__meta"><b>6</b><i>个</i><span>入口</span></div>
+        </div>
+        <div class="lane__body">
+          <div class="lane__track" id="quicks" style="--col:150px;--col-max:208px"></div>
+        </div>
+      </section>
+
+      <!-- 完成率 + 偏误 -->
+      <section class="grid grid--2" data-reveal style="--d:.08s;margin-top:16px">
+        <div class="panel">
+          <div class="panel__head">
+            <div class="panel__title">班级完成率</div>
+            <span class="spacer"></span>
+            <a class="t-xs t-dim" href="reports.html">查看报表 →</a>
+          </div>
+          <div class="panel__body" style="padding-top:14px">
+            <div class="stack-m" id="classRates"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel__head">
+            <div class="panel__title">高频偏误汇总</div>
+            <span class="spacer"></span>
+            <span class="pill pill--coral">全站 TOP 5</span>
+          </div>
+          <div class="panel__body" style="padding-top:14px">
+            <div class="hbars" id="errBars"></div>
+            <div class="hr" style="margin:16px 0 14px"></div>
+            <div class="row">
+              <span class="t-xs t-faint">声调占全部错题 41%，建议补充声调专项素材</span>
+              <span class="spacer"></span>
+              <a class="btn btn--sm btn--primary" href="library.html">补素材</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer id="foot"></footer>
+  </div>
+</div>
+
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/shell.js?v=6"></script>
+<script src="../assets/js/motion.js"></script>
+<script src="../assets/js/ui.js?v=6"></script>
+<script src="../assets/js/i18n.js"></script>
+<script src="../assets/js/dashboard.js?v=4"></script>
+<script type="text/plain">
+APP.boot(function () {
+  const D = APP.data;
+
+  /* ---- KPI ---- */
+  const kpiLinks = ['classes.html', 'courses.html', 'review.html', 'reports.html', 'reports.html', 'library.html'];
+  document.getElementById('kpis').innerHTML = D.teacher.kpi.map(function (k, i) {
+    const isNum = typeof k.v === 'number';
+    return `
+      <a class="kpi card--hover" href="${kpiLinks[i]}" style="display:block">
+        <div class="kpi__label">${k.k}</div>
+        <div class="kpi__value">
+          <span ${isNum ? `data-count="${k.v}"` : ''}>${isNum ? '0' : k.v}</span>
+          ${k.unit ? `<small>${k.unit}</small>` : ''}
+        </div>
+        <div class="kpi__foot">
+          ${k.trend ? '<span class="kpi__trend kpi__trend--up">↑</span>' : ''}
+          ${k.foot}
+        </div>
+      </a>`;
+  }).join('');
+
+  /* ---- 待批阅 ---- */
+  document.getElementById('todoRec').innerHTML = D.reviewRows.slice(0, 3).map(function (r) {
+    return `<a class="list__row list__row--click" href="review.html">
+        <div class="avatar avatar--${r.color} avatar--s">${r.av}</div>
+        <div class="list__main">
+          <div class="t-s t-bold truncate">${r.s} · ${r.board}</div>
+          <div class="t-xs t-faint">${r.course} · ${r.sec} · ${r.at}</div>
+        </div>
+        <span class="t-xs t-num t-faint">${r.dur}</span>
+      </a>`;
+  }).join('');
+
+  /* ---- 待批阅：真实录音数据覆盖示例 ---- */
+  if (APP.api && APP.api.loadReviewRecordings) {
+    APP.api.loadReviewRecordings({ status: 'pending' }).then(function (res) {
+      function esc(v) {
+        return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+      const colors = ['teal', 'coral', 'gold', 'violet', 'sage', 'blue'];
+      const pending = (res.counts && res.counts.pending) || 0;
+      const rows = res.recordings || [];
+      document.getElementById('pendingHero').textContent = pending;
+      document.getElementById('pendingDesc').textContent = pending;
+      document.getElementById('todoPill').textContent = pending;
+      document.getElementById('todoTotal').textContent = pending + 2;
+      const box = document.getElementById('todoRec');
+      if (!rows.length) {
+        box.innerHTML = '<div class="t-xs t-faint" style="padding:10px 8px">暂无待批录音，学生上传后会出现在这里。</div>';
+      } else {
+        box.innerHTML = rows.slice(0, 3).map(function (r) {
+          const name = r.student_name || '';
+          const color = colors[Math.abs(Number(r.student_id) || 0) % colors.length];
+          return `<a class="list__row list__row--click" href="review.html">
+              <div class="avatar avatar--${color} avatar--s">${esc(name.slice(-1))}</div>
+              <div class="list__main">
+                <div class="t-s t-bold truncate">${esc(name)} · ${esc(r.item_title)}</div>
+                <div class="t-xs t-faint">${esc(r.course_name)} · ${esc(r.task_title)} · ${esc(new Date(r.created_at).toLocaleString('zh-CN'))}</div>
+              </div>
+              <span class="t-xs t-num t-faint">${r.duration_sec ? Math.round(r.duration_sec) + 's' : ''}</span>
+            </a>`;
+        }).join('');
+      }
+    }).catch(function () { /* 保持示例数据 */ });
+  }
+
+  /* ---- 快捷入口 ---- */
+  const quicks = [
+    { label: '新建课程', meta: '上传 PDF 自动解析', href: 'create.html', icon: 'plus', cls: 'blue' },
+    { label: '课程管理', meta: '6 门 · 2 待完善', href: 'courses.html', icon: 'book', cls: 'blue' },
+    { label: '班级管理', meta: '3 个班 · 58 人', href: 'classes.html', icon: 'users', cls: 'blue' },
+    { label: '录音批阅', meta: '14 条待批', href: 'review.html', icon: 'mic', cls: 'blue' },
+    { label: '测评报表', meta: '按班级 / 课程', href: 'reports.html', icon: 'chart', cls: 'blue' },
+    { label: '素材库', meta: '32 份素材', href: 'library.html', icon: 'folder', cls: 'blue' }
+  ];
+  document.getElementById('quicks').innerHTML = quicks.map(function (q) {
+    return `<a class="quick" href="${q.href}">
+        <span class="quick__icon">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"
+               stroke-linecap="round" stroke-linejoin="round">${APP.ICONS[q.icon]}</svg>
+        </span>
+        <div class="quick__label">${q.label}</div>
+        <div class="quick__meta">${q.meta}</div>
+      </a>`;
+  }).join('');
+
+  /* ---- 班级完成率 ---- */
+  document.getElementById('classRates').innerHTML = D.classes.map(function (c) {
+    return `<div>
+        <div class="row" style="justify-content:space-between;margin-bottom:6px">
+          <span class="t-s">${c.name}</span>
+          <span class="t-xs t-num t-dim">${c.rate}%</span>
+        </div>
+        <div class="bar bar--thin bar--blue"><div class="bar__fill" data-bar data-v="${c.rate}"></div></div>
+      </div>`;
+  }).join('');
+
+  /* ---- 高频偏误 ---- */
+  APP.ui.hbars(document.getElementById('errBars'), D.analytics.errRank.map(function (e) {
+    return { k: e.k, v: e.v, color: 'var(--coral)' };
+  }));
+});
+</script>
+</body>
+</html>

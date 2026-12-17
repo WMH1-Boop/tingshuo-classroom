@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>录音批阅 · 听说课堂</title>
+<link rel="stylesheet" href="../assets/css/app.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/pages.css">
+<link rel="stylesheet" href="../assets/css/glass.css">
+<link rel="stylesheet" href="../assets/css/motion.css">
+<link rel="stylesheet" href="../assets/css/mobile.css">
+</head>
+<body data-role="teacher" data-active="review" data-bg="teacher" data-base="../" data-page="录音批阅">
+
+<div id="bg"></div>
+<div class="app">
+  <aside id="sidebar"></aside>
+  <div class="app__main">
+    <header id="topbar"></header>
+
+    <main class="content">
+      <div class="page-head">
+        <div class="page-head__text">
+          <div class="kicker">Review · 批阅</div>
+          <h1 class="page-title">录音<span class="accent">批阅</span></h1>
+          <p class="page-desc">
+            按班级、课程、任务筛选；播放学生真实上传的录音，填写评语、标记偏误类型，评语实时同步给学生。
+          </p>
+        </div>
+        <div class="page-head__actions">
+          <button class="btn btn--ghost" id="exportBtn">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7"
+                 stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5V16M7.5 11.5 12 16l4.5-4.5"/>
+              <path d="M4.5 15v3.5A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>
+            导出批阅清单
+          </button>
+          <span class="pill pill--coral pill--live" id="pendingPill"><span class="pill__dot"></span>待批 <span id="pendingNum">0</span> 条</span>
+        </div>
+      </div>
+
+      <!-- 筛选 -->
+      <section class="panel" data-reveal>
+        <div class="panel__body" style="padding:14px 18px">
+          <div class="row row--wrap" style="gap:10px">
+            <div class="field" style="min-width:170px">
+              <select class="select input--sm" id="fltClass"><option value="">全部班级</option></select>
+            </div>
+            <div class="field" style="min-width:200px">
+              <select class="select input--sm" id="fltCourse"><option value="">全部课程</option></select>
+            </div>
+            <div class="field" style="min-width:150px">
+              <select class="select input--sm" id="fltTask"><option value="">全部任务</option></select>
+            </div>
+            <span class="spacer"></span>
+            <div class="filters">
+              <button class="chip is-on" data-group="rv" data-f="all">全部 <span class="chip__count" id="cntAll">0</span></button>
+              <button class="chip" data-group="rv" data-f="pending">待批 <span class="chip__count" id="cntPending">0</span></button>
+              <button class="chip" data-group="rv" data-f="reviewed">已批 <span class="chip__count" id="cntReviewed">0</span></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 列表 -->
+      <section class="panel" data-reveal style="margin-top:16px">
+        <div class="panel__head">
+          <div class="panel__title">录音列表</div>
+          <span class="spacer"></span>
+          <span class="t-xs t-faint" id="rvCount">共 0 条</span>
+        </div>
+        <div class="panel__body" style="padding-top:8px;overflow-x:auto">
+          <table class="table" style="min-width:820px">
+            <thead>
+              <tr>
+                <th>学生</th>
+                <th>练习板块</th>
+                <th>录音</th>
+                <th>提交时间</th>
+                <th>状态</th>
+                <th class="t-right">操作</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer id="foot"></footer>
+  </div>
+</div>
+
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/shell.js?v=6"></script>
+<script src="../assets/js/motion.js"></script>
+<script src="../assets/js/ui.js?v=6"></script>
+<script src="../assets/js/i18n.js"></script>
+<script>
+APP.boot(function () {
+  const state = { rows: [], filter: 'all', options: null, audio: null, playing: 0 };
+  const COLORS = ['teal', 'coral', 'gold', 'violet', 'sage', 'blue'];
+
+  function esc(v) {
+    return String(v == null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function fmtDur(sec) {
+    if (sec === null || sec === undefined || isNaN(Number(sec))) return '—';
+    const s = Math.max(0, Math.round(Number(sec)));
+    return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  }
+  function fmtTime(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    return isNaN(d.getTime()) ? '—' : d.toLocaleString('zh-CN', {
+      month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
+    });
+  }
+  function colorOf(id) { return COLORS[Math.abs(Number(id) || 0) % COLORS.length]; }
+  function initial(name) { return (name || '?').slice(-1); }
+
+  /* 教师端时长以音频真实元数据为准：历史记录存的是学生端按住时长，可能偏大 */
+  document.addEventListener('loadedmetadata', function (e) {
+    const a = e.target;
+    if (!a || a.tagName !== 'AUDIO' || !a.hasAttribute('data-audio-dur')) return;
+    const d = a.duration;
+    if (!Number.isFinite(d) || d <= 0) return;
+    const label = a.parentNode && a.parentNode.querySelector('[data-dur-label]');
+    if (label) label.textContent = '时长 ' + fmtDur(d) + ' · 仅本班教师可播放';
+  }, true);
+
+  function waveBars(seed) {
+    let s = '';
+    for (let i = 0; i < 22; i++) {
+      const h = 20 + Math.abs(Math.sin((i + seed) * 0.9)) * 70;
+      s += `<b style="--h:${h}%"></b>`;
+    }
+    return s;
+  }
+  function waveEl(id) { return document.querySelector('[data-wave="' + id + '"]'); }
+  function startWave(id) {
+    const w = waveEl(id);
+    if (!w) return;
+    Array.from(w.children).forEach(function (b, i) {
+      setTimeout(function () { b.classList.add('is-past'); }, i * 40);
+    });
+  }
+  function stopWave(id) {
+    const w = waveEl(id);
+    if (w) Array.from(w.children).forEach(function (b) { b.classList.remove('is-past'); });
+  }
+
+  function optionHtml(list, valueKey, labelKey, placeholder) {
+    return '<option value="">' + placeholder + '</option>' + (list || []).map(function (x) {
+      return '<option value="' + esc(x[valueKey]) + '">' + esc(x[labelKey]) + '</option>';
+    }).join('');
+  }
+
+  function paintCounts(counts) {
+    const pending = (counts && counts.pending) || 0;
+    const reviewed = (counts && counts.reviewed) || 0;
+    document.getElementById('cntAll').textContent = pending + reviewed;
+    document.getElementById('cntPending').textContent = pending;
+    document.getElementById('cntReviewed').textContent = reviewed;
+    document.getElementById('pendingNum').textContent = pending;
+    document.getElementById('pendingPill').style.display = pending ? '' : 'none';
+  }
+
+  function render() {
+    const body = document.getElementById('rows');
+    if (!state.rows.length) {
+      body.innerHTML = '<tr><td colspan="6"><div class="t-s t-faint" style="padding:22px 0;text-align:center">' +
+        '当前筛选下还没有录音。学生完成并上传录音后会出现在这里。</div></td></tr>';
+    } else {
+      body.innerHTML = state.rows.map(function (r) {
+        return `<tr data-id="${r.id}">
+          <td>
+            <div class="row" style="gap:9px">
+              <div class="avatar avatar--${colorOf(r.student_id)} avatar--s">${esc(initial(r.student_name))}</div>
+              <div>
+                <div class="t-s">${esc(r.student_name)}</div>
+                <div class="t-xs t-faint">${esc(r.class_name || '未分班')}</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="t-s">${esc(r.task_title)}</div>
+            <div class="t-xs t-faint">${esc(r.course_name)} · ${esc(r.item_title)}</div>
+          </td>
+          <td>
+            <div class="row" style="gap:8px">
+              <button class="lane__btn" style="flex:none" data-play="${r.id}" aria-label="播放录音">
+                <svg viewBox="0 0 24 24" width="11" height="11"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg>
+              </button>
+              <span class="wave-mini" data-wave="${r.id}">${waveBars(r.id * 3)}</span>
+              <span class="t-xs t-num t-faint">${fmtDur(r.duration_sec)}</span>
+            </div>
+          </td>
+          <td class="t-xs t-dim t-nowrap">${fmtTime(r.created_at)}</td>
+          <td>
+            ${r.status === 'reviewed'
+              ? '<span class="pill pill--teal">已批</span>'
+              : '<span class="pill pill--coral">待批</span>'}
+          </td>
+          <td class="t-right">
+            <button class="btn btn--xs ${r.status === 'reviewed' ? '' : 'btn--blue'}" data-review="${r.id}">
+              ${r.status === 'reviewed' ? '查看' : '批阅'}
+            </button>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+    document.getElementById('rvCount').textContent = '共 ' + state.rows.length + ' 条';
+  }
+
+  function playRow(id) {
+    const r = state.rows.find(function (x) { return x.id === id; });
+    if (!r) return;
+    if (state.audio && state.playing === id) {
+      state.audio.pause();
+      state.playing = 0;
+      stopWave(id);
+      return;
+    }
+    if (state.audio) {
+      state.audio.pause();
+      if (state.playing) stopWave(state.playing);
+    }
+    const audio = new Audio(APP.api.reviewAudioUrl(id));
+    state.audio = audio;
+    state.playing = id;
+    audio.play().then(function () { startWave(id); })
+      .catch(function () { APP.ui.toast('无法播放录音', { icon: 'warn' }); });
+    audio.onended = function () { state.playing = 0; stopWave(id); };
+  }
+
+  function openReview(id) {
+    const r = state.rows.find(function (x) { return x.id === id; });
+    if (!r) return;
+    const errTypes = (state.options && state.options.error_types) ||
+      ['声调', '送气', '语序', '汉越音', '词汇', '流利度'];
+
+    APP.ui.showDrawer({
+      title: esc(r.student_name) + ' · ' + esc(r.task_title),
+      sub: esc(r.course_name) + ' · ' + esc(r.item_title) + ' · ' + fmtTime(r.created_at),
+      body: `
+        <div class="stack-m">
+          <div>
+            <div class="field__label" style="margin-bottom:8px">学生录音</div>
+            <audio controls preload="metadata" src="${esc(r.audio_url)}" data-audio-dur style="width:100%"></audio>
+            <div class="t-xs t-faint" style="margin-top:6px" data-dur-label>时长 ${fmtDur(r.duration_sec)} · 仅本班教师可播放</div>
+          </div>
+
+          <div>
+            <div class="field__label" style="margin-bottom:8px">标记偏误类型</div>
+            <div class="err-chips">
+              ${errTypes.map(function (t) {
+                const on = (r.error_types || []).indexOf(t) >= 0;
+                return `<button class="chip${on ? ' is-on' : ''}" data-err="${esc(t)}" data-static="1">${esc(t)}</button>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field__label">文字评语（学生端即时可见）</label>
+            <textarea class="textarea" style="min-height:110px"
+              placeholder="例如：「妈」的第一声起音偏低，后半段掉下来了……">${esc(r.comment || '')}</textarea>
+          </div>
+
+          <div>
+            <div class="field__label" style="margin-bottom:8px">常用评语模板</div>
+            <div class="row row--wrap" style="gap:6px">
+              <button class="chip" data-tpl="第一声起音偏低，后半段掉下来了，注意保持高平。" data-static="1">声调</button>
+              <button class="chip" data-tpl="送气音 p 的气流不够，可以把手放在嘴前感受。" data-static="1">送气</button>
+              <button class="chip" data-tpl="「把」字句的宾语要放到动词前面，注意语序。" data-static="1">语序</button>
+              <button class="chip" data-tpl="整体流利度不错，个别字音可以再清楚一点。" data-static="1">流利度</button>
+            </div>
+          </div>
+
+          <div class="vi-tip">
+            <span class="vi-tip__flag">提示</span>
+            <div class="vi-tip__text">评语保存后立即同步到学生端，学生在任务页与学习首页都能看到。</div>
+          </div>
+        </div>`,
+      foot: `
+        <button class="btn btn--ghost btn--sm" data-close>取消</button>
+        <span class="spacer"></span>
+        <a class="btn btn--sm" href="${esc(APP.api.reviewAudioUrl(id, true))}">下载录音</a>
+        <button class="btn btn--sm btn--blue" data-save>保存评语</button>`,
+      onMount: function (el) {
+        el.querySelectorAll('[data-err]').forEach(function (c) {
+          c.addEventListener('click', function () { c.classList.toggle('is-on'); });
+        });
+        const ta = el.querySelector('.textarea');
+        el.querySelectorAll('[data-tpl]').forEach(function (c) {
+          c.addEventListener('click', function () {
+            ta.value = (ta.value ? ta.value + '\n' : '') + c.dataset.tpl;
+            ta.focus();
+          });
+        });
+        const save = el.querySelector('[data-save]');
+        save.addEventListener('click', function () {
+          const picked = APP.$$('#drawer-inner [data-err].is-on').map(function (c) { return c.dataset.err; });
+          const content = ta.value.trim();
+          if (!content && !picked.length) {
+            APP.ui.toast('请填写评语或至少标记一个偏误类型', { icon: 'info' });
+            return;
+          }
+          save.disabled = true;
+          save.textContent = '保存中…';
+          APP.api.saveReview(id, content, picked).then(function () {
+            APP.ui.closeDrawer();
+            APP.ui.toast('评语已保存，已同步给 ' + r.student_name, { icon: 'check', duration: 2600 });
+            return loadRows();
+          }).catch(function (err) {
+            APP.ui.toast(err.message || '保存失败', { icon: 'warn' });
+          }).then(function () {
+            save.disabled = false;
+            save.textContent = '保存评语';
+          });
+        });
+      }
+    });
+  }
+
+  function loadOptions() {
+    return APP.api.loadReviewOptions().then(function (res) {
+      state.options = res;
+      document.getElementById('fltClass').innerHTML = optionHtml(res.classes, 'id', 'name', '全部班级');
+      document.getElementById('fltCourse').innerHTML = optionHtml(res.courses, 'id', 'name', '全部课程');
+      document.getElementById('fltTask').innerHTML = optionHtml(res.tasks, 'key', 'title', '全部任务');
+      paintCounts(res.counts);
+      return res;
+    });
+  }
+
+  function loadRows() {
+    return APP.api.loadReviewRecordings({
+      class_id: document.getElementById('fltClass').value,
+      course_id: document.getElementById('fltCourse').value,
+      task_key: document.getElementById('fltTask').value,
+      status: state.filter === 'all' ? '' : state.filter
+    }).then(function (res) {
+      state.rows = res.recordings || [];
+      paintCounts(res.counts);
+      render();
+    }).catch(function (err) {
+      APP.ui.toast(err.message || '录音列表加载失败', { icon: 'warn' });
+    });
+  }
+
+  document.getElementById('rows').addEventListener('click', function (e) {
+    const p = e.target.closest('[data-play]');
+    if (p) { playRow(Number(p.dataset.play)); return; }
+    const rv = e.target.closest('[data-review]');
+    if (rv) openReview(Number(rv.dataset.review));
+  });
+
+  ['fltClass', 'fltCourse', 'fltTask'].forEach(function (id) {
+    document.getElementById(id).addEventListener('change', loadRows);
+  });
+
+  document.querySelectorAll('[data-f]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.filter = b.dataset.f;
+      document.querySelectorAll('[data-f]').forEach(function (x) { x.classList.remove('is-on'); });
+      b.classList.add('is-on');
+      loadRows();
+    });
+  });
+
+  document.getElementById('exportBtn').addEventListener('click', function () {
+    if (!state.rows.length) {
+      APP.ui.toast('当前没有可导出的录音', { icon: 'info' });
+      return;
+    }
+    const rows = [['学生', '班级', '课程', '任务', '录音项', '时长(秒)', '提交时间', '状态', '偏误类型', '评语']];
+    state.rows.forEach(function (r) {
+      rows.push([
+        r.student_name, r.class_name, r.course_name, r.task_title, r.item_title,
+        r.duration_sec == null ? '' : r.duration_sec, fmtTime(r.created_at),
+        r.status === 'reviewed' ? '已批' : '待批',
+        (r.error_types || []).join('、'), r.comment || ''
+      ]);
+    });
+    const csv = rows.map(function (row) {
+      return row.map(function (cell) {
+        return '"' + String(cell).replace(/"/g, '""') + '"';
+      }).join(',');
+    }).join('\r\n');
+    const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '录音批阅清单.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+    APP.ui.toast('已导出 ' + state.rows.length + ' 条批阅记录（CSV）', { icon: 'download' });
+  });
+
+  loadOptions().then(loadRows).catch(function (err) {
+    APP.ui.toast(err.message || '批阅数据加载失败', { icon: 'warn' });
+  });
+});
+</script>
+</body>
+</html>

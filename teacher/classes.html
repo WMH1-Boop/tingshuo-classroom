@@ -1,0 +1,455 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>班级管理 · 听说课堂</title>
+<link rel="stylesheet" href="../assets/css/app.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/pages.css">
+<link rel="stylesheet" href="../assets/css/glass.css">
+<link rel="stylesheet" href="../assets/css/motion.css">
+<link rel="stylesheet" href="../assets/css/mobile.css">
+</head>
+<body data-role="teacher" data-active="classes" data-bg="teacher" data-base="../" data-page="班级管理">
+
+<div id="bg"></div>
+<div class="app">
+  <aside id="sidebar"></aside>
+  <div class="app__main">
+    <header id="topbar"></header>
+
+    <main class="content">
+      <div class="page-head">
+        <div class="page-head__text">
+          <div class="kicker">Classes · 班级</div>
+          <h1 class="page-title">班级<span class="accent">管理</span></h1>
+          <p class="page-desc">
+            创建班级、生成加入码、查看真实学生；分配不等于发布，只有已发布且已分配的课程才对本班学生开放。
+          </p>
+        </div>
+        <div class="page-head__actions">
+          <button class="btn btn--ghost" id="batchBtn">分配课程</button>
+          <button class="btn btn--blue" id="newClass" data-magnet="4">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            新建班级
+          </button>
+        </div>
+      </div>
+
+      <section class="lane lane--fill" data-reveal style="--lane-c:var(--blue)">
+        <div class="lane__rail">
+          <div class="lane__no">01 / 班级</div>
+          <h3 class="lane__title">我的班级</h3>
+          <p class="lane__desc">加入码用于学生自助入班，可随时重置</p>
+          <div class="lane__meta"><b id="clsCount">0</b><i>个</i><span id="stuCount">班 · 0 人</span></div>
+        </div>
+        <div class="lane__body">
+          <div class="lane__track" id="classes" style="--col:minmax(0,1fr)"></div>
+        </div>
+      </section>
+
+      <div class="grid" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start">
+        <section class="panel" data-reveal>
+          <div class="panel__head">
+            <div class="panel__title">班级学生</div>
+            <span class="pill pill--blue" id="memberClsName">未选择班级</span>
+            <span class="spacer"></span>
+            <button class="btn btn--sm btn--quiet" id="addStu">如何加入</button>
+          </div>
+          <div class="panel__body" style="padding-top:6px">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>学生</th>
+                  <th>登录账号</th>
+                  <th class="t-right">加入时间</th>
+                  <th class="t-right">操作</th>
+                </tr>
+              </thead>
+              <tbody id="members"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <div class="stack-m">
+          <section class="panel" data-reveal>
+            <div class="panel__head">
+              <div class="panel__title">班级绑定课程</div>
+              <span class="spacer"></span>
+              <span class="pill pill--mute" id="clsCourseCount">0 门</span>
+            </div>
+            <div class="panel__body" style="padding-top:10px">
+              <div class="list" id="clsCourses"></div>
+            </div>
+            <div class="panel__foot">
+              <span class="t-xs t-faint">解绑后学生不再看到该课程</span>
+              <span class="spacer"></span>
+              <button class="btn btn--sm" id="bindMore">分配课程</button>
+            </div>
+          </section>
+
+          <section class="panel" data-reveal>
+            <div class="panel__head"><div class="panel__title">入班方式</div></div>
+            <div class="panel__body" style="padding-top:10px">
+              <div class="stack-s">
+                <div class="class-code">
+                  <span class="t-xs t-faint">加入码</span>
+                  <b id="activeCode">—</b>
+                  <button class="btn btn--xs" id="copyCode">复制</button>
+                </div>
+                <div class="t-xs t-dim" style="line-height:1.7">
+                  学生登录后在「加入班级」输入该码即可，无需逐个添加。
+                </div>
+                <button class="btn btn--sm btn--block" id="resetCode">重置加入码</button>
+                <button class="btn btn--sm btn--block btn--ghost" id="archiveBtn">归档班级（保留历史数据）</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer id="foot"></footer>
+  </div>
+</div>
+
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/shell.js?v=3"></script>
+<script src="../assets/js/motion.js"></script>
+<script src="../assets/js/ui.js?v=3"></script>
+<script src="../assets/js/i18n.js"></script>
+<script>
+APP.boot(function () {
+  let classes = [];
+  let current = null;      // 当前选中班级详情
+  let currentId = null;
+  const stLabel = { draft: '草稿', incomplete: '待完善', published: '已发布', unpublished: '已下架' };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch];
+    });
+  }
+
+  function fmtDate(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return '—';
+    return (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日';
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        APP.ui.toast('已复制加入码 ' + text, { icon: 'copy' });
+      }).catch(function () { APP.ui.toast('加入码：' + text, { icon: 'key', duration: 4000 }); });
+    } else {
+      APP.ui.toast('加入码：' + text, { icon: 'key', duration: 4000 });
+    }
+  }
+
+  function renderClasses() {
+    const host = document.getElementById('classes');
+    document.getElementById('clsCount').textContent = classes.length;
+    const totalStu = classes.reduce(function (n, c) { return n + c.member_count; }, 0);
+    document.getElementById('stuCount').textContent = '班 · ' + totalStu + ' 人';
+
+    if (!classes.length) {
+      host.innerHTML = `<div class="panel" style="grid-column:1/-1"><div class="panel__body" style="padding:24px;text-align:center">
+        <div class="t-s t-bold">还没有班级</div>
+        <div class="t-xs t-faint" style="margin-top:6px">点击「新建班级」创建后，系统会自动生成加入码。</div></div></div>`;
+      return;
+    }
+    host.innerHTML = classes.map(function (c, i) {
+      const code = c.invite_code ? c.invite_code.code : '（已停用）';
+      const active = c.id === currentId;
+      return `
+      <article class="card class-card" data-cls="${c.id}" style="${active ? 'outline:2px solid var(--blue);outline-offset:1px' : ''}">
+        <div class="row" style="gap:12px">
+          <div class="avatar avatar--blue avatar--l">${i + 1}</div>
+          <div style="flex:1;min-width:0">
+            <div class="t-m t-bold truncate">${esc(c.name)}</div>
+            <div class="t-xs t-faint">${c.member_count} 名学生 · ${c.course_count} 门课程</div>
+          </div>
+          <span class="pill ${c.status === 'archived' ? 'pill--coral' : 'pill--teal'}">${c.status === 'archived' ? '已归档' : '进行中'}</span>
+        </div>
+        <div class="class-code">
+          <span class="t-xs t-faint">加入码</span>
+          <b>${esc(code)}</b>
+          <button class="btn btn--xs" data-copy="${esc(code)}">复制</button>
+        </div>
+        <div class="t-xs t-faint truncate">${esc(c.description || '—')}</div>
+        <div class="row" style="gap:8px;margin-top:auto">
+          <button class="btn btn--sm" style="flex:1" data-view="${c.id}">查看学生</button>
+          <button class="btn btn--sm btn--blue" style="flex:1" data-assign="${c.id}">分配课程</button>
+        </div>
+      </article>`;
+    }).join('');
+  }
+
+  function renderDetail() {
+    const nameEl = document.getElementById('memberClsName');
+    const codeEl = document.getElementById('activeCode');
+    if (!current) {
+      nameEl.textContent = '未选择班级';
+      codeEl.textContent = '—';
+      document.getElementById('members').innerHTML = '<tr><td colspan="4" class="t-xs t-faint">请先在左侧选择班级</td></tr>';
+      document.getElementById('clsCourses').innerHTML = '<div class="t-xs t-faint">—</div>';
+      document.getElementById('clsCourseCount').textContent = '0 门';
+      return;
+    }
+    nameEl.textContent = current.name;
+    const active = (current.codes || []).filter(function (c) { return c.status === 'active'; })[0];
+    codeEl.textContent = active ? active.code : '（已停用）';
+    codeEl.dataset.code = active ? active.code : '';
+
+    document.getElementById('members').innerHTML = (current.members || []).length
+      ? current.members.map(function (m) {
+          return `<tr>
+            <td><div class="row" style="gap:9px">
+              <div class="avatar avatar--teal avatar--s">${esc((m.display_name || '?').slice(-1))}</div>
+              <span class="t-s">${esc(m.display_name || m.username)}</span>
+            </div></td>
+            <td class="t-s t-dim">${esc(m.username)}</td>
+            <td class="t-right t-xs t-faint">${fmtDate(m.joined_at)}</td>
+            <td class="t-right"><button class="btn btn--xs btn--quiet" data-rm="${m.student_id}" style="color:var(--coral)">移出</button></td>
+          </tr>`;
+        }).join('')
+      : '<tr><td colspan="4" class="t-xs t-faint">还没有学生加入，把加入码发给学生即可。</td></tr>';
+
+    document.getElementById('clsCourseCount').textContent = (current.courses || []).length + ' 门';
+    document.getElementById('clsCourses').innerHTML = (current.courses || []).length
+      ? current.courses.map(function (c) {
+          return `<div class="list__row">
+            <div class="list__main">
+              <div class="t-s truncate">${esc(c.name)}</div>
+              <div class="t-xs t-faint">课程编号 ${esc(c.id)}</div>
+            </div>
+            <span class="pill ${c.status === 'published' ? 'pill--teal' : 'pill--mute'}">${stLabel[c.status] || '草稿'}</span>
+            <button class="btn btn--xs btn--quiet" data-unbind="${esc(c.id)}">解绑</button>
+          </div>`;
+        }).join('')
+      : '<div class="t-xs t-faint">尚未分配课程</div>';
+  }
+
+  function load(keepId) {
+    return APP.api.loadTeacherClasses().then(function (list) {
+      classes = list;
+      if (keepId) currentId = keepId;
+      if (!currentId && classes.length) currentId = classes[0].id;
+      renderClasses();
+      if (currentId) {
+        return APP.api.classDetail(currentId).then(function (res) {
+          current = res['class'];
+          renderDetail();
+        });
+      }
+      current = null;
+      renderDetail();
+    }).catch(function (err) {
+      document.getElementById('classes').innerHTML =
+        `<div class="panel" style="grid-column:1/-1"><div class="panel__body" style="padding:22px;color:#b42318">加载失败：${esc(err.message)}</div></div>`;
+    });
+  }
+
+  /* ---- 新建班级 ---- */
+  document.getElementById('newClass').addEventListener('click', function () {
+    APP.ui.showModal({
+      title: '新建班级', sub: '创建后自动生成加入码', icon: 'plus',
+      body: `
+        <div class="stack-m">
+          <div class="field"><label class="field__label">班级名称 <span class="req">*</span></label>
+            <input class="input" id="newClsName" placeholder="例如：中文 2024 级 3 班"></div>
+          <div class="field"><label class="field__label">备注</label>
+            <input class="input" id="newClsDesc" placeholder="例如：越南河内国家大学交换生"></div>
+          <div id="newClsErr" style="display:none;padding:9px 12px;border-radius:10px;background:rgba(220,80,80,.10);color:#b42318;font-size:13px"></div>
+        </div>`,
+      actions: [
+        { label: '取消', kind: 'ghost' },
+        { label: '创建', kind: 'blue', onClick: function () {
+          const name = (document.getElementById('newClsName').value || '').trim();
+          const desc = (document.getElementById('newClsDesc').value || '').trim();
+          const errEl = document.getElementById('newClsErr');
+          if (name.length < 2) {
+            errEl.style.display = 'block'; errEl.textContent = '班级名称至少 2 个字符';
+            return false;
+          }
+          APP.api.createClass({ name: name, description: desc }).then(function (res) {
+            APP.ui.closeModal();
+            APP.ui.toast('班级已创建，加入码 ' + (res['class'].invite_code ? res['class'].invite_code.code : ''), { icon: 'check', duration: 3000 });
+            currentId = res['class'].id;
+            load(currentId);
+          }).catch(function (err) {
+            errEl.style.display = 'block'; errEl.textContent = err.message;
+          });
+          return false;
+        } }
+      ]
+    });
+  });
+
+  /* ---- 卡片点击 ---- */
+  document.getElementById('classes').addEventListener('click', function (e) {
+    const cp = e.target.closest('[data-copy]');
+    if (cp) { e.stopPropagation(); copyText(cp.dataset.copy); return; }
+    const as = e.target.closest('[data-assign]');
+    if (as) { e.stopPropagation(); openAssign(parseInt(as.dataset.assign, 10)); return; }
+    const v = e.target.closest('[data-view]');
+    if (v) { e.stopPropagation(); currentId = parseInt(v.dataset.view, 10); load(currentId); return; }
+    const card = e.target.closest('[data-cls]');
+    if (card) { currentId = parseInt(card.dataset.cls, 10); load(currentId); }
+  });
+
+  /* ---- 学生移除 ---- */
+  document.getElementById('members').addEventListener('click', function (e) {
+    const b = e.target.closest('[data-rm]');
+    if (!b || !current) return;
+    const sid = parseInt(b.dataset.rm, 10);
+    APP.ui.confirm({
+      title: '移出学生', sub: '保留历史练习记录', icon: 'warn', iconKind: 'coral',
+      body: '移出后该学生将不再看到本班课程，其历史练习记录仍会保留。',
+      okLabel: '确认移出',
+      onOk: function () {
+        APP.api.removeMember(current.id, sid).then(function () {
+          APP.ui.toast('已移出该学生', { icon: 'users' });
+          load(current.id);
+        }).catch(function (err) { APP.ui.toast(err.message, { icon: 'warn' }); });
+      }
+    });
+  });
+
+  /* ---- 解绑课程 ---- */
+  document.getElementById('clsCourses').addEventListener('click', function (e) {
+    const b = e.target.closest('[data-unbind]');
+    if (!b || !current) return;
+    APP.api.unassignCourse(current.id, b.dataset.unbind).then(function () {
+      APP.ui.toast('已解绑该课程', { icon: 'minus' });
+      load(current.id);
+    }).catch(function (err) { APP.ui.toast(err.message, { icon: 'warn' }); });
+  });
+
+  /* ---- 分配课程 ---- */
+  let assignCourses = [];
+  function openAssign(classId) {
+    currentId = classId || currentId;
+    Promise.all([APP.api.loadTeacherCourses(), APP.api.classDetail(currentId)]).then(function (arr) {
+      const mine = arr[0].filter(function (c) { return c.can_manage; });
+      const detail = arr[1]['class'];
+      const bound = (detail.courses || []).map(function (c) { return c.id; });
+      assignCourses = mine;
+      APP.ui.showModal({
+        title: '分配课程', sub: '选择要开放给「' + detail.name + '」的课程', icon: 'layers', size: 'wide',
+        body: mine.length ? `
+          <div class="stack-xs">
+            ${mine.map(function (c) {
+              const on = bound.indexOf(c.id) >= 0;
+              return `<label class="edit-row" style="cursor:pointer">
+                <input type="checkbox" data-course="${esc(c.id)}" ${on ? 'checked' : ''} style="accent-color:var(--teal)">
+                <span class="edit-row__text">${esc(c.name)}</span>
+                <span class="pill ${c.status === 'published' ? 'pill--teal' : 'pill--mute'}">${stLabel[c.status] || '草稿'}</span>
+              </label>`;
+            }).join('')}
+          </div>
+          <div class="t-xs t-faint" style="margin-top:10px">只有「已发布」的课程才会真正出现在学生端。</div>`
+        : `<div class="t-xs t-faint">你还没有自建课程。示例课可直接给学生练习，无需分配。</div>`,
+        actions: [
+          { label: '取消', kind: 'ghost' },
+          { label: '保存分配', kind: 'blue', onClick: function () {
+            if (!assignCourses.length) return;
+            const checked = APP.$$('[data-course]:checked').map(function (el) { return el.dataset.course; });
+            const tasks = assignCourses.map(function (c) {
+              const should = checked.indexOf(c.id) >= 0;
+              const isBound = bound.indexOf(c.id) >= 0;
+              if (should && !isBound) return APP.api.assignCourse(currentId, c.id);
+              if (!should && isBound) return APP.api.unassignCourse(currentId, c.id);
+              return Promise.resolve();
+            });
+            Promise.all(tasks).then(function () {
+              APP.ui.toast('课程分配已保存', { icon: 'check' });
+              load(currentId);
+            }).catch(function (err) { APP.ui.toast(err.message, { icon: 'warn' }); });
+          } }
+        ]
+      });
+    }).catch(function (err) { APP.ui.toast(err.message, { icon: 'warn' }); });
+  }
+  document.getElementById('batchBtn').addEventListener('click', function () {
+    if (!currentId) { APP.ui.toast('请先在左侧选择一个班级', { icon: 'info' }); return; }
+    openAssign(currentId);
+  });
+  document.getElementById('bindMore').addEventListener('click', function () {
+    if (!currentId) { APP.ui.toast('请先选择一个班级', { icon: 'info' }); return; }
+    openAssign(currentId);
+  });
+
+  /* ---- 加入码 ---- */
+  document.getElementById('copyCode').addEventListener('click', function () {
+    const code = document.getElementById('activeCode').dataset.code;
+    if (!code) { APP.ui.toast('当前没有可用的加入码', { icon: 'info' }); return; }
+    copyText(code);
+  });
+  document.getElementById('resetCode').addEventListener('click', function () {
+    if (!currentId) { APP.ui.toast('请先选择一个班级', { icon: 'info' }); return; }
+    APP.ui.confirm({
+      title: '重置加入码', sub: '旧码立即失效', icon: 'key',
+      body: '重置后已入班的学生不受影响，但旧加入码将无法继续使用。',
+      okLabel: '重置',
+      onOk: function () {
+        APP.api.resetClassCode(currentId).then(function (res) {
+          APP.ui.toast('加入码已重置为 ' + res.code.code, { icon: 'refresh', duration: 4000 });
+          load(currentId);
+        }).catch(function (err) { APP.ui.toast(err.message, { icon: 'warn' }); });
+      }
+    });
+  });
+
+  /* ---- 归档 ---- */
+  document.getElementById('archiveBtn').addEventListener('click', function () {
+    if (!currentId) { APP.ui.toast('请先选择一个班级', { icon: 'info' }); return; }
+    APP.ui.confirm({
+      title: '归档班级', sub: '不删除历史数据', icon: 'folder',
+      body: '归档后学生不能再加入该班级，加入码自动停用，但成员与课程绑定记录会保留。',
+      okLabel: '确认归档',
+      onOk: function () {
+        APP.api.archiveClass(currentId).then(function () {
+          APP.ui.toast('班级已归档', { icon: 'check' });
+          load(currentId);
+        }).catch(function (err) { APP.ui.toast(err.message, { icon: 'warn' }); });
+      }
+    });
+  });
+
+  document.getElementById('addStu').addEventListener('click', function () {
+    const code = current && (current.codes || []).filter(function (c) { return c.status === 'active'; })[0];
+    APP.ui.showModal({
+      title: '学生如何加入', sub: '使用加入码自助入班', icon: 'users',
+      body: `<div class="stack-m">
+        <p class="t-s t-dim" style="line-height:1.8">学生用自己的账号登录学生端，点击首页「加入班级」，输入下面的加入码即可。</p>
+        <div class="class-code"><span class="t-xs t-faint">当前加入码</span><b>${esc(code ? code.code : '—')}</b>
+          ${code ? `<button class="btn btn--xs" data-copy="${esc(code.code)}">复制</button>` : ''}</div>
+      </div>`,
+      actions: [{ label: '知道了', kind: 'ghost' }]
+    });
+  });
+
+  load();
+});
+
+/* 弹窗内的复制按钮（事件委托，避免与卡片复制冲突） */
+document.addEventListener('click', function (e) {
+  var b = e.target && e.target.closest ? e.target.closest('.modal [data-copy]') : null;
+  if (!b) return;
+  e.preventDefault();
+  var text = b.dataset.copy;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function () { APP.ui.toast('已复制 ' + text, { icon: 'copy' }); })
+      .catch(function () { APP.ui.toast('加入码：' + text, { icon: 'key', duration: 4000 }); });
+  } else {
+    APP.ui.toast('加入码：' + text, { icon: 'key', duration: 4000 });
+  }
+});
+</script>
+</body>
+</html>

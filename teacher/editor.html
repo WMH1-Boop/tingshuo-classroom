@@ -1,0 +1,714 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>课程编辑预览 · 听说课堂</title>
+<link rel="stylesheet" href="../assets/css/app.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/pages.css">
+<link rel="stylesheet" href="../assets/css/glass.css">
+<link rel="stylesheet" href="../assets/css/motion.css">
+<link rel="stylesheet" href="../assets/css/mobile.css">
+</head>
+<body data-role="teacher" data-active="courses" data-bg="teacher" data-base="../"
+      data-page="课程管理" data-sub="课程编辑预览">
+
+<div id="bg"></div>
+<div class="app">
+  <aside id="sidebar"></aside>
+  <div class="app__main">
+    <header id="topbar"></header>
+
+    <main class="content">
+      <div class="row row--wrap" style="gap:10px;margin-bottom:12px">
+        <a class="btn btn--sm btn--quiet" href="courses.html">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"
+               stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H6M11 6.5 5.5 12 11 17.5"/></svg>
+          课程管理
+        </a>
+        <span class="pill pill--gold" id="statusPill">加载中</span>
+        <span class="t-xs t-faint" id="metaLine">正在读取课程…</span>
+        <span class="spacer"></span>
+        <button class="btn btn--sm" id="saveBtn">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7"
+               stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 14h8v6H8z"/></svg>
+          保存草稿
+        </button>
+        <button class="btn btn--sm btn--blue" id="publishBtn" data-magnet="3">
+          发布课程
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"
+               stroke-linecap="round" stroke-linejoin="round"><path d="M4 12 20 4l-6 16-3-6.5z"/></svg>
+        </button>
+      </div>
+
+      <div class="page-head" style="margin-bottom:18px">
+        <div class="page-head__text">
+          <div class="kicker">Course Editor · 核心页面</div>
+          <h1 class="page-title" id="courseTitle">正在加载课程…</h1>
+          <p class="page-desc">
+            系统已按学生端结构生成六任务框架。<b>预览效果与学生端完全一致</b>，校对完成后发布。
+          </p>
+        </div>
+      </div>
+
+      <div class="editor">
+        <!-- 左：任务导航 -->
+        <aside class="editor__col editor__col--nav">
+          <div class="panel" style="padding:12px">
+            <div class="t-xs t-faint ls-wide" style="padding:6px 10px 8px;letter-spacing:.14em">六个任务</div>
+            <div class="stack-xs" id="secNav"></div>
+            <div class="hr" style="margin:12px 0 10px"></div>
+            <div class="t-xs t-faint" style="padding:0 10px;line-height:1.7">
+              开关只控制显示 / 隐藏，不改变学生自由选节的规则。
+            </div>
+          </div>
+
+          <div class="panel" style="padding:14px">
+            <div class="t-xs t-faint" style="margin-bottom:8px">课程信息</div>
+            <div class="stack-s">
+              <input class="input input--sm" id="edName" placeholder="课程名称">
+              <textarea class="textarea" id="edDesc" style="min-height:56px;font-size:12.5px" placeholder="课程简介"></textarea>
+              <div class="t-xs t-faint" id="edOwner"></div>
+            </div>
+          </div>
+
+          <div class="panel" style="padding:14px">
+            <div class="t-xs t-faint" style="margin-bottom:8px">完成度检查</div>
+            <div class="check" id="checkList"></div>
+          </div>
+        </aside>
+
+        <!-- 中：预览 / 识别稿 -->
+        <div class="editor__preview stack-m">
+          <div class="panel">
+            <div class="panel__head" style="padding-bottom:14px">
+              <div class="panel__title">内容</div>
+              <span class="spacer"></span>
+              <div class="seg" id="viewSeg">
+                <button class="seg__item is-on" data-view="preview">学生端预览</button>
+                <button class="seg__item" data-view="draft">识别稿</button>
+              </div>
+            </div>
+
+            <div class="panel__body" id="viewPreview" style="padding-top:0">
+              <div class="audio" data-dur="46" style="margin-bottom:16px">
+                <button class="audio__play" aria-label="播放">
+                  <svg class="i-play" viewBox="0 0 24 24" width="16" height="16"><path d="M8 5.5v13l11-6.5z"
+                    fill="currentColor" stroke="none"/></svg>
+                  <svg class="i-pause" viewBox="0 0 24 24" width="16" height="16"><path d="M8 5h3v14H8zM13 5h3v14h-3z"
+                    fill="currentColor" stroke="none"/></svg>
+                </button>
+                <div class="audio__main">
+                  <div class="audio__meta"><span>本课示范音频</span>
+                    <span class="pill pill--teal" style="height:18px;font-size:10px">已替换教师录音</span></div>
+                  <div class="wave"></div>
+                  <div class="audio__time"><span class="t-now">00:00</span><span class="t-all">00:46</span></div>
+                </div>
+                <div class="audio__tools">
+                  <button class="tool" data-act="loop">循环</button>
+                  <button class="tool" data-act="slow">慢速</button>
+                </div>
+              </div>
+
+              <div class="task-head">
+                <span class="task-no">01</span>
+                <div>
+                  <div class="task-title">听音辨调</div>
+                  <div class="task-hint">学生端默认折叠文本，只展示音频与任务。</div>
+                </div>
+              </div>
+              <div class="opt-grid opt-grid--4" style="margin-top:12px">
+                <button class="opt" style="flex-direction:column;align-items:stretch;gap:8px">
+                  <span class="row" style="gap:7px"><span class="opt__key">A</span><span class="t-xs t-faint">第一声</span></span>
+                  <svg class="tone-svg" viewBox="0 0 60 30"><path class="tone-path" d="M6 9h48"/></svg>
+                  <span class="t-m t-med">城　<em class="t-xs t-faint" style="font-style:normal">chéng</em></span>
+                </button>
+                <button class="opt" style="flex-direction:column;align-items:stretch;gap:8px">
+                  <span class="row" style="gap:7px"><span class="opt__key">B</span><span class="t-xs t-faint">第二声</span></span>
+                  <svg class="tone-svg" viewBox="0 0 60 30"><path class="tone-path" d="M8 24 Q34 22 52 8"/></svg>
+                  <span class="t-m t-med">成　<em class="t-xs t-faint" style="font-style:normal">chéng</em></span>
+                </button>
+                <button class="opt" style="flex-direction:column;align-items:stretch;gap:8px">
+                  <span class="row" style="gap:7px"><span class="opt__key">C</span><span class="t-xs t-faint">第三声</span></span>
+                  <svg class="tone-svg" viewBox="0 0 60 30"><path class="tone-path" d="M8 14 Q30 28 52 12"/></svg>
+                  <span class="t-m t-med">厂　<em class="t-xs t-faint" style="font-style:normal">chǎng</em></span>
+                </button>
+                <button class="opt" style="flex-direction:column;align-items:stretch;gap:8px">
+                  <span class="row" style="gap:7px"><span class="opt__key">D</span><span class="t-xs t-faint">第四声</span></span>
+                  <svg class="tone-svg" viewBox="0 0 60 30"><path class="tone-path" d="M8 8 L52 24"/></svg>
+                  <span class="t-m t-med">唱　<em class="t-xs t-faint" style="font-style:normal">chàng</em></span>
+                </button>
+              </div>
+
+              <div class="hr" style="margin:18px 0"></div>
+              <div class="row" style="gap:12px">
+                <button class="rec" style="pointer-events:none;opacity:.85">
+                  <span class="rec__dot"></span><span class="rec__label">按住跟读</span>
+                </button>
+                <span class="t-xs t-faint">学生在这一步录音提交</span>
+              </div>
+            </div>
+
+            <div class="panel__body hidden" id="viewDraft" style="padding-top:0">
+              <div class="row" style="gap:8px;margin-bottom:12px;flex-wrap:wrap">
+                <span class="pill pill--coral">3 处待核对</span>
+                <span class="t-xs t-faint">直接点击文字即可修改；红色底纹为识别可疑处</span>
+              </div>
+              <div class="draft" id="draftText">
+                <p contenteditable="true">城市和乡村的生活很不一样。城市里楼高、人多、车也多，
+                  <span class="suspect">乡村里空气好</span>、房子矮、人少。</p>
+                <p contenteditable="true">我小时候住在<span class="suspect">乡下</span>，每天早上听着鸟叫起床。
+                  后来到城里念书，才发现买东西很方便，但是<span class="newly">晚上很吵</span>。</p>
+                <p contenteditable="true">老师说：住在哪里不重要，重要的是你<span class="suspect">怎么过日子</span>。</p>
+              </div>
+              <div class="row" style="gap:8px;margin-top:14px">
+                <button class="btn btn--sm" data-add="para">+ 增加段落</button>
+                <button class="btn btn--sm btn--quiet" data-add="word">+ 生字生词</button>
+                <button class="btn btn--sm btn--quiet" data-add="pattern">+ 句式</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel__head">
+              <div class="panel__title">题目管理</div>
+              <span class="spacer"></span>
+              <span class="t-xs t-faint">共 8 题 · 2 道待补充解析</span>
+            </div>
+            <div class="panel__body" style="padding-top:12px">
+              <div class="stack-xs" id="items"></div>
+              <button class="btn btn--sm btn--block" style="margin-top:12px" id="addItem">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                新增题目
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右：编辑工具 -->
+        <aside class="editor__col">
+          <div class="panel">
+            <div class="panel__head"><div class="panel__title">语音重难点</div></div>
+            <div class="panel__body" style="padding-top:10px">
+              <textarea class="textarea" id="focusNote" style="min-height:70px">第一声高平，注意「城 chéng」不要读成第三声；「乡 xiāng」韵母 -iang 不要丢 i。</textarea>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel__head">
+              <div class="panel__title">越南语难点提示</div>
+              <span class="spacer"></span>
+              <span class="pill pill--blue">仅难点处</span>
+            </div>
+            <div class="panel__body" style="padding-top:10px">
+              <textarea class="textarea" id="viNote" style="min-height:70px">「城」汉越音 thành，「乡」hương，注意汉语声调与越南语声调不完全对应。</textarea>
+              <div class="field__hint" style="margin-top:8px">越南语只用于难点提示与操作帮助，不做整段翻译</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel__head">
+              <div class="panel__title">口语形式</div>
+              <span class="spacer"></span>
+              <span class="pill pill--sage" id="spokenPill">已选</span>
+            </div>
+            <div class="panel__body" style="padding-top:10px">
+              <div class="field__hint" style="margin-bottom:9px;line-height:1.6">
+                按课型勾选，不必全开；切换左侧任务可看到该项任务的口语形式。
+              </div>
+              <div class="stack-xs" id="spokenList"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel__head">
+              <div class="panel__title">第 6 任务 · 情景交际设定</div>
+            </div>
+            <div class="panel__body" style="padding-top:10px">
+              <div class="stack-s">
+                <div class="field"><label class="field__label">场景</label>
+                  <input class="input input--sm" id="socialName" value="介绍你画过的东西"></div>
+                <div class="field"><label class="field__label">任务目标</label>
+                  <input class="input input--sm" id="socialGoal" value="说清画的是什么、为什么画"></div>
+                <div class="field"><label class="field__label">角色</label>
+                  <input class="input input--sm" id="socialRole" value="你：学生　对方：同学"></div>
+                <div class="field"><label class="field__label">关键词支架（只给词不给句）</label>
+                  <input class="input input--sm" id="socialKw" value="画的 / 颜色 / 因为 / 感觉"></div>
+                <div class="row" style="justify-content:space-between;margin-top:2px">
+                  <span class="t-s">开放模式</span>
+                  <span class="seg" id="socialModeSeg">
+                    <button class="seg__item is-on">人机</button>
+                    <button class="seg__item">双人</button>
+                  </span>
+                </div>
+                <div class="row" style="justify-content:space-between">
+                  <span class="t-s">开口轮次</span>
+                  <span class="pill pill--mute">至少 3 轮</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel__head"><div class="panel__title">配套示范音频</div></div>
+            <div class="panel__body" style="padding-top:10px">
+              <div class="file-row">
+                <span class="file-icon" style="background:var(--teal-soft);color:var(--teal-2)">MP3</span>
+                <div style="flex:1;min-width:0">
+                  <div class="t-xs truncate">未绑定课程音频</div>
+                  <div class="t-xs t-faint">逐题音频请用本地导入脚本绑定</div>
+                </div>
+              </div>
+              <button class="btn btn--sm btn--block" style="margin-top:10px" id="upAudio">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"
+                     stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4.5M7.5 9 12 4.5 16.5 9"/>
+                  <path d="M4.5 15v3.5A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>
+                上传并替换
+              </button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel__head"><div class="panel__title">发布设置</div></div>
+            <div class="panel__body" style="padding-top:10px">
+              <div class="stack-s">
+                <div class="row" style="justify-content:space-between">
+                  <span class="t-s">开放给班级</span>
+                  <span class="pill pill--blue" id="publishClassCount">0 个</span>
+                </div>
+                <div class="stack-xs" id="publishClassPick">
+                  <span class="t-xs t-faint">正在加载班级…</span>
+                </div>
+                <div class="row" style="justify-content:space-between;margin-top:4px">
+                  <span class="t-s">允许学生自由选节</span>
+                  <span class="switch is-on"></span>
+                </div>
+                <div class="field__hint">该规则由系统固定，不可关闭</div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <footer id="foot"></footer>
+  </div>
+</div>
+
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/shell.js?v=3"></script>
+<script src="../assets/js/motion.js"></script>
+<script src="../assets/js/ui.js?v=3"></script>
+<script src="../assets/js/i18n.js"></script>
+<script>
+APP.boot(function () {
+  const D = APP.data;
+  let cur = 'voice';
+
+  /* ---- 口语形式：跟随当前任务显示 ---- */
+  function renderSpoken(key) {
+    const box = document.getElementById('spokenList');
+    if (!box) return;
+    const sec = D.sections.find(function (s) { return s.key === key; }) || D.sections[0];
+    const onNames = (sec.spoken || '').split('+').map(function (s) { return s.trim(); });
+    box.innerHTML = D.spokenForms.map(function (f) {
+      const on = onNames.indexOf(f.name) >= 0;
+      return `<div class="edit-row" style="padding:7px 9px">
+          <span class="edit-row__text" style="font-size:12px">${f.name}</span>
+          <span class="switch ${on ? 'is-on' : ''}"></span>
+        </div>`;
+    }).join('');
+    const pill = document.getElementById('spokenPill');
+    if (pill) pill.textContent = '已选 ' + onNames.length + ' 项';
+  }
+  renderSpoken('voice');
+
+  /* ---- 任务导航（按课程真实内容标记待补充） ---- */
+  function taskHasContent(c, key) {
+    const v = c && c[key];
+    if (!v || typeof v !== 'object') return false;
+    if (key === 'passage') return !!(v.textHtml || (v.sentences || []).length);
+    if (key === 'social') return !!(v.name || (v.turns || []).length);
+    return Object.keys(v).length > 0;
+  }
+
+  function renderSecNav(content) {
+    document.getElementById('secNav').innerHTML = D.sections.map(function (s) {
+      const has = taskHasContent(content, s.key);
+      return `
+        <button class="sec-item ${s.key === cur ? 'is-on' : ''}" data-sec="${s.key}">
+          <span class="sec-item__dot"></span>
+          <span style="flex:1;text-align:left">${s.name}</span>
+          ${has
+            ? `<span class="switch is-on" data-sw="${s.key}" style="transform:scale(.78);transform-origin:right center"></span>`
+            : '<span class="sec-item__badge t-coral">待补充</span>'}
+        </button>`;
+    }).join('');
+  }
+  renderSecNav(null);
+
+  document.getElementById('secNav').addEventListener('click', function (e) {
+    const sw = e.target.closest('[data-sw]');
+    if (sw) {
+      e.stopPropagation();
+      sw.classList.toggle('is-on');
+      APP.ui.toast(sw.classList.contains('is-on') ? '该任务已在学生端显示' : '该任务已对学生隐藏',
+                   { icon: 'eye', duration: 1600 });
+      return;
+    }
+    const b = e.target.closest('[data-sec]');
+    if (!b) return;
+    cur = b.dataset.sec;
+    APP.$$('.sec-item').forEach(function (x) { x.classList.remove('is-on'); });
+    b.classList.add('is-on');
+    const name = b.textContent.trim().replace(/\s+/g, '');
+    renderSpoken(cur);
+    APP.ui.toast('已切到「' + name + '」任务', { icon: 'layers', duration: 1500 });
+  });
+
+  /* ---- 预览 / 识别稿 ---- */
+  document.getElementById('viewSeg').addEventListener('click', function (e) {
+    const b = e.target.closest('[data-view]');
+    if (!b) return;
+    APP.$$('#viewSeg .seg__item').forEach(function (x) { x.classList.remove('is-on'); });
+    b.classList.add('is-on');
+    const preview = b.dataset.view === 'preview';
+    document.getElementById('viewPreview').classList.toggle('hidden', !preview);
+    document.getElementById('viewDraft').classList.toggle('hidden', preview);
+  });
+
+  /* ---- 题目列表 ---- */
+  const items = [
+    { n: '听音辨调 · 城 chéng', t: '选择题 · 4 选项', ok: true },
+    { n: '送气音对比 · c / z', t: '选择题 · 2 选项', ok: true },
+    { n: '听词归类 · 城乡词群', t: '多选题 · 6 选项', ok: true },
+    { n: '近义听辨 · 生活 / 日子', t: '选择题 · 3 选项', ok: false },
+    { n: '词块组句 · 住在……', t: '组句 · 6 词块', ok: true },
+    { n: '听力判断 · 3 句', t: '判断题 · 3 题', ok: false },
+    { n: '听句补词 · 第 2 段', t: '听句补词 · 2 空', ok: true },
+    { n: '听后改述提示', t: '录音提示', ok: true }
+  ];
+
+  document.getElementById('items').innerHTML = items.map(function (it, i) {
+    return `<div class="edit-row">
+        <span class="edit-row__grip">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8"
+               stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg>
+        </span>
+        <span class="edit-row__text">
+          <span class="t-s">${it.n}</span>
+          <span class="t-xs t-faint" style="margin-left:6px">${it.t}</span>
+        </span>
+        ${it.ok ? '<span class="pill pill--teal" style="height:19px;font-size:10px">完整</span>'
+                : '<span class="pill pill--coral" style="height:19px;font-size:10px">缺解析</span>'}
+        <button class="btn btn--xs btn--quiet" data-edit="${i}">编辑</button>
+        <button class="btn btn--xs btn--quiet" data-del="${i}" style="color:var(--coral)">删</button>
+      </div>`;
+  }).join('');
+
+  document.getElementById('items').addEventListener('click', function (e) {
+    const ed = e.target.closest('[data-edit]');
+    const del = e.target.closest('[data-del]');
+    if (ed) {
+      APP.ui.showModal({
+        title: '编辑题目',
+        sub: items[ed.dataset.edit].n,
+        icon: 'edit',
+        size: 'wide',
+        body: `
+          <div class="stack-m">
+            <div class="field"><label class="field__label">题干</label>
+              <input class="input" value="听音频，选出你听到的音节声调"></div>
+            <div class="grid grid--2" style="gap:10px">
+              <div class="field"><label class="field__label">选项 A</label><input class="input" value="城 chéng"></div>
+              <div class="field"><label class="field__label">选项 B</label><input class="input" value="成 chéng"></div>
+              <div class="field"><label class="field__label">选项 C</label><input class="input" value="厂 chǎng"></div>
+              <div class="field"><label class="field__label">选项 D</label><input class="input" value="唱 chàng"></div>
+            </div>
+            <div class="field"><label class="field__label">解析（学生答错后给方向性提示）</label>
+              <textarea class="textarea" style="min-height:64px">第一声高平，全程不降；注意与第三声「厂」区分。</textarea></div>
+          </div>`,
+        actions: [{ label: '取消', kind: 'ghost' }, { label: '保存', kind: 'blue' }]
+      });
+    }
+    if (del) {
+      const row = del.closest('.edit-row');
+      APP.ui.confirm({
+        title: '删除这道题？', sub: '题目会从该任务移除', icon: 'trash',
+        body: '删除后学生端不再看到这道题，已提交的作答记录仍会保留。',
+        okLabel: '删除',
+        onOk: function () {
+          row.style.transition = 'opacity .3s, transform .3s';
+          row.style.opacity = '0';
+          row.style.transform = 'translateX(-10px)';
+          setTimeout(function () { row.remove(); }, 320);
+        }
+      });
+    }
+  });
+
+  document.getElementById('addItem').addEventListener('click', function () {
+    const row = document.createElement('div');
+    row.className = 'edit-row pop';
+    row.innerHTML = `<span class="edit-row__grip">⋮⋮</span>
+      <span class="edit-row__text"><span class="t-s">新题目</span>
+      <span class="t-xs t-faint" style="margin-left:6px">待填写</span></span>
+      <span class="pill pill--gold" style="height:19px;font-size:10px">草稿</span>`;
+    document.getElementById('items').appendChild(row);
+    APP.ui.toast('已新增一道空白题目', { icon: 'plus' });
+  });
+
+  document.getElementById('upAudio').addEventListener('click', function () {
+    APP.ui.toast('请在本地运行 tools/import_question_audio.py 绑定音频', { icon: 'info', duration: 2600 });
+  });
+
+  document.querySelectorAll('[data-add]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      APP.ui.toast('已添加一个空白' + (b.dataset.add === 'para' ? '段落' : b.dataset.add === 'word' ? '生词' : '句式'),
+                   { icon: 'plus', duration: 1600 });
+    });
+  });
+
+  /* ---- 第三阶段：加载真实课程 / 保存 / 发布 ---- */
+  const params = new URLSearchParams(location.search);
+  const courseId = params.get('id');
+  const previewOnly = params.get('preview') === '1';
+  let courseData = null;
+  let baseContent = {};
+  let canEdit = false;
+
+  function setStatusPill(status) {
+    const map = {
+      draft: ['草稿', 'pill--mute'],
+      incomplete: ['待完善', 'pill--gold'],
+      published: ['已发布', 'pill--teal'],
+      unpublished: ['已下架', 'pill--coral']
+    };
+    const it = map[status] || map.draft;
+    const el = document.getElementById('statusPill');
+    el.className = 'pill ' + it[1];
+    el.textContent = it[0];
+  }
+
+  function renderChecks(course) {
+    const host = document.getElementById('checkList');
+    if (!host) return;
+    const missing = course.missing || [];
+    const classes = course.classes || [];
+    const infoOk = (course.name || '').trim().length >= 2;
+    const contentMissing = missing.filter(function (m) {
+      return m.indexOf('内容为空') >= 0 || m.indexOf('课文正文') >= 0 ||
+        m.indexOf('场景') >= 0 || m.indexOf('课程内容') >= 0;
+    });
+    const rows = [
+      { ok: infoOk, text: infoOk ? '基础信息完整' : '课程名称不完整' },
+      { ok: classes.length > 0, text: classes.length ? '已绑定 ' + classes.length + ' 个班级' : '尚未绑定班级' },
+      { ok: contentMissing.length === 0, text: contentMissing.length ? contentMissing.join('；') : '六项任务内容齐全' }
+    ];
+    host.innerHTML = rows.map(function (r) {
+      return '<div class="check__item ' + (r.ok ? 'is-ok' : 'is-todo') + '">' +
+        '<span class="check__box">' + (r.ok ? '✓' : '·') + '</span>' +
+        '<span class="check__text">' + r.text + '</span></div>';
+    }).join('');
+  }
+
+  function fillForm(course) {
+    courseData = course;
+    baseContent = course.content || {};
+    canEdit = !!course.editable && !previewOnly;
+
+    document.getElementById('courseTitle').textContent = course.name;
+    document.getElementById('edName').value = course.name;
+    document.getElementById('edDesc').value = course.description || '';
+    document.getElementById('edOwner').textContent = course.is_template
+      ? '示例课原件 · 只读（复制后可改编）'
+      : (course.owner_name ? '归属教师：' + course.owner_name : '系统课程');
+    const upd = course.published_at ? ' · 发布 ' + course.published_at.slice(0, 10) : '';
+    document.getElementById('metaLine').textContent = '课程编号 ' + course.id + upd;
+    setStatusPill(course.status);
+    renderChecks(course);
+
+    const c = baseContent;
+    renderSecNav(c);
+    document.getElementById('focusNote').value =
+      (c.voice && c.voice.tone && c.voice.tone.tip) || c.focusNote || '';
+    document.getElementById('viNote').value =
+      (c.voice && c.voice.tone && c.voice.tone.vi) || '';
+    const social = c.social || {};
+    document.getElementById('socialName').value = social.name || '';
+    document.getElementById('socialGoal').value = social.goal || '';
+    document.getElementById('socialRole').value = social.role || '';
+    document.getElementById('socialKw').value = Array.isArray(social.kw) ? social.kw.join(' / ') : (social.kw || '');
+
+    const passage = c.passage || {};
+    const html = passage.textHtml ||
+      (passage.sentences || []).map(function (s) { return '<p>' + (s.t || '') + '</p>'; }).join('');
+    if (html) document.getElementById('draftText').innerHTML = html;
+
+    if (!canEdit) {
+      ['edName', 'edDesc', 'focusNote', 'viNote', 'socialName', 'socialGoal', 'socialRole', 'socialKw']
+        .forEach(function (id) { const el = document.getElementById(id); if (el) el.disabled = true; });
+      document.querySelectorAll('#draftText p').forEach(function (p) { p.contentEditable = 'false'; });
+      if (previewOnly) {
+        APP.ui.toast('预览模式：内容只读', { icon: 'eye', duration: 2200 });
+      }
+    }
+
+    /* 真实题目数量 */
+    APP.api.previewCourse(course.id).then(function (res) {
+      const qs = res.course.questions || [];
+      const items = document.getElementById('items');
+      items.innerHTML = qs.map(function (q, i) {
+        const opt = (q.options || []).map(function (o) {
+          return (o.text || o.hz || o.key || '');
+        }).filter(Boolean).join(' / ');
+        return `<div class="edit-row" style="padding:8px 10px">
+          <span class="t-xs t-faint" style="width:18px">${i + 1}</span>
+          <span class="edit-row__text t-s">${q.prompt || q.question_key}</span>
+          <span class="pill pill--mute" style="height:18px;font-size:10px">${q.task_key}</span>
+          ${opt ? `<span class="t-xs t-faint truncate" style="max-width:120px">${opt}</span>` : ''}
+        </div>`;
+      }).join('') || '<div class="t-xs t-faint">暂无题目</div>';
+    }).catch(function () {});
+    loadPublishClasses();
+  }
+
+  function loadCourse() {
+    if (!courseId) {
+      APP.ui.toast('缺少课程编号，请从课程管理进入', { icon: 'info', duration: 3000 });
+      return;
+    }
+    APP.api.getCourse(courseId).then(function (res) {
+      fillForm(res.course);
+    }).catch(function (err) {
+      APP.ui.toast(err.message || '课程加载失败', { icon: 'warn', duration: 3000 });
+    });
+  }
+
+  /* 发布设置：真实班级多选 */
+  function loadPublishClasses() {
+    APP.api.loadTeacherClasses().then(function (list) {
+      const host = document.getElementById('publishClassPick');
+      if (!list.length) {
+        host.innerHTML = '<span class="t-xs t-faint">还没有班级，请先到「班级管理」创建</span>';
+        return;
+      }
+      const bound = courseData ? (courseData.classes || []).map(function (c) { return c.id; }) : [];
+      host.innerHTML = list.map(function (c) {
+        const on = bound.indexOf(c.id) >= 0;
+        return `<button class="chip ${on ? 'chip--blue is-on' : ''}" data-static="1" data-pcls="${c.id}">${c.name}
+          <span class="chip__count">${c.member_count}</span></button>`;
+      }).join('');
+      APP.$$('#publishClassPick [data-pcls]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          b.classList.toggle('is-on');
+          updateClassCount();
+        });
+      });
+      updateClassCount();
+    }).catch(function () {});
+  }
+  function updateClassCount() {
+    const n = APP.$$('#publishClassPick [data-pcls].is-on').length;
+    document.getElementById('publishClassCount').textContent = n + ' 个';
+  }
+
+  /* 收集编辑内容 */
+  function collectContent() {
+    const content = JSON.parse(JSON.stringify(baseContent || {}));
+    const focus = document.getElementById('focusNote').value.trim();
+    const vi = document.getElementById('viNote').value.trim();
+    content.focusNote = focus;
+    content.voice = content.voice || {};
+    content.voice.tone = content.voice.tone || {};
+    content.voice.tone.tip = focus;
+    content.voice.tone.vi = vi;
+    content.social = content.social || {};
+    content.social.name = document.getElementById('socialName').value.trim();
+    content.social.goal = document.getElementById('socialGoal').value.trim();
+    content.social.role = document.getElementById('socialRole').value.trim();
+    content.social.kw = document.getElementById('socialKw').value.split(/[\/、，,\s]+/).filter(Boolean);
+    const draft = document.getElementById('draftText');
+    if (draft && draft.textContent.trim()) {
+      content.passage = content.passage || {};
+      content.passage.textHtml = draft.innerHTML.trim();
+    }
+    return content;
+  }
+
+  function selectedClassIds() {
+    return APP.$$('#publishClassPick [data-pcls].is-on').map(function (b) {
+      return parseInt(b.dataset.pcls, 10);
+    });
+  }
+
+  document.getElementById('saveBtn').addEventListener('click', function () {
+    if (!courseId) return;
+    if (!canEdit) { APP.ui.toast('当前为只读（示例课原件或预览模式）', { icon: 'lock' }); return; }
+    const name = document.getElementById('edName').value.trim();
+    if (name.length < 2) { APP.ui.toast('课程名称至少 2 个字符', { icon: 'info' }); return; }
+    APP.api.patchCourse(courseId, {
+      name: name,
+      description: document.getElementById('edDesc').value.trim(),
+      content: collectContent(),
+      class_ids: selectedClassIds()
+    }).then(function (res) {
+      baseContent = res.course.content || baseContent;
+      setStatusPill(res.course.status);
+      document.getElementById('courseTitle').textContent = res.course.name;
+      APP.ui.toast('已保存到服务器，重新登录后仍可看到本次修改', { icon: 'save', duration: 3000 });
+    }).catch(function (err) {
+      APP.ui.toast(err.message || '保存失败', { icon: 'warn', duration: 3200 });
+    });
+  });
+
+  document.getElementById('publishBtn').addEventListener('click', function () {
+    if (!courseId) return;
+    if (!canEdit) { APP.ui.toast('当前为只读，不能发布', { icon: 'lock' }); return; }
+    const classIds = selectedClassIds();
+    if (!classIds.length) {
+      APP.ui.toast('请先在「发布设置」选择至少一个班级，再发布课程', { icon: 'info', duration: 3200 });
+      return;
+    }
+    /* 先保存最新编辑，再执行发布检查 */
+    APP.api.patchCourse(courseId, {
+      name: document.getElementById('edName').value.trim(),
+      description: document.getElementById('edDesc').value.trim(),
+      content: collectContent(),
+      class_ids: classIds
+    }).then(function () {
+      return APP.api.publishCourse(courseId, classIds);
+    }).then(function (res) {
+      setStatusPill(res.course.status);
+      if (window.APP && APP.motion) APP.motion.confetti(70);
+      APP.ui.toast('课程已发布' + (classIds.length ? '，已同步到 ' + classIds.length + ' 个班级' : ''),
+        { icon: 'send', duration: 3000 });
+    }).catch(function (err) {
+      const msg = err.message || '发布失败';
+      const parts = msg.replace(/^发布前检查未通过：/, '').split('；').filter(Boolean);
+      APP.ui.showModal({
+        title: '发布前检查未通过',
+        sub: parts.length + ' 项待补齐',
+        icon: 'warn',
+        iconKind: 'gold',
+        body: `<p class="t-s t-dim" style="line-height:1.8;margin-bottom:12px">后端检查发现以下内容缺失，请补齐后再发布。系统不会自动生成内容。</p>
+          <div class="check">${parts.map(function (p) {
+            return `<div class="check__item is-miss"><span class="check__box">!</span><span class="check__text">${p}</span></div>`;
+          }).join('')}</div>`,
+        actions: [{ label: '返回补齐', kind: 'ghost' }]
+      });
+      if (courseData) setStatusPill('incomplete');
+    });
+  });
+
+  if (courseId) {
+    loadCourse();
+  } else {
+    APP.ui.toast('未指定课程，请从课程管理进入', { icon: 'info' });
+  }
+});
+</script>
+</body>
+</html>

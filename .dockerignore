@@ -1,0 +1,30 @@
+# 本地运行数据（通过 docker-compose 的 volume 挂载，不打包进镜像）
+backend/data/
+backend/logs/
+backend/storage/
+backend/.env
+
+# 本地环境与备份
+.venv/
+.venv2/
+backups/
+dist/
+preview/
+share/
+tools/shots/
+.git/
+.gitignore
+
+# 缓存
+__pycache__/
+*.pyc
+*.pyo
+*.log
+.DS_Store
+Thumbs.db
+
+# 与运行无关的文档
+README.md
+源码说明.md
+*.bat
+*.ps1

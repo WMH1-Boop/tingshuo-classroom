@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>情景交际 · 第 1 课 · 听说课堂</title>
+<link rel="stylesheet" href="../assets/css/app.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/pages.css">
+<link rel="stylesheet" href="../assets/css/glass.css">
+<link rel="stylesheet" href="../assets/css/motion.css">
+<link rel="stylesheet" href="../assets/css/mobile.css">
+</head>
+<body data-role="student" data-active="courses" data-bg="speaking" data-base="../"
+      data-page="第 1 课" data-sub="情景交际">
+
+<div id="bg"></div>
+<div class="app">
+  <aside id="sidebar"></aside>
+  <div class="app__main">
+    <header id="topbar"></header>
+
+    <main class="content">
+      <a class="btn btn--sm btn--quiet" id="backMap" href="map.html" style="margin-bottom:10px">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"
+             stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H6M11 6.5 5.5 12 11 17.5"/></svg>
+        返回单元地图
+      </a>
+
+      <div class="page-head">
+        <div class="page-head__text">
+          <div class="kicker">Task 06 · 口语输出</div>
+          <h1 class="page-title">第 6 任务　<span class="accent">情景交际</span></h1>
+          <p class="page-desc">
+            每课配套一张交际任务卡：只给关键词支架、不给完整句子。可选人机对话或双人课堂任务，
+            按课文情节设若干轮，每轮都要开口。
+          </p>
+        </div>
+        <div class="page-head__actions">
+          <span class="pill pill--sage">角色对话 + 看图口述</span>
+          <a class="btn btn--ghost" id="lessonLink" href="lesson.html#social">在练习页查看</a>
+        </div>
+      </div>
+
+      <!-- 泳道：本课口语安排 -->
+      <section class="lane" data-reveal style="--lane-c:var(--sage)">
+        <div class="lane__rail">
+          <div class="lane__no">01 / 口语安排</div>
+          <h3 class="lane__title">本课开口安排</h3>
+          <p class="lane__desc">口语分散在六项任务里，按「模仿 → 半开放 → 开放」递进</p>
+          <div class="lane__meta"><b>6</b><i>项</i><span>任务 · 约 12 分钟</span></div>
+        </div>
+        <div class="lane__body">
+          <div class="lane__track" id="plan-track" style="--col:196px;--col-max:250px"></div>
+        </div>
+      </section>
+
+      <!-- 任务卡 -->
+      <section class="panel" data-reveal style="--d:.06s;margin-top:16px">
+        <div class="panel__head" style="padding-bottom:14px">
+          <div class="avatar avatar--sage" id="sceneIcon">画</div>
+          <div style="flex:1;min-width:0">
+            <div class="panel__title" id="sceneName">介绍你画过的东西</div>
+            <div class="panel__hint" id="sceneGoal">说清画的是什么、为什么画、用了什么颜色</div>
+          </div>
+          <div class="seg" id="modeSeg">
+            <button class="seg__item is-on" data-mode="ai">人机对话</button>
+            <button class="seg__item" data-mode="pair">双人课堂任务</button>
+          </div>
+        </div>
+
+        <div class="panel__body" style="padding-top:0">
+          <div class="grid" style="grid-template-columns:minmax(0,1fr) 268px;gap:22px;align-items:start">
+            <div>
+              <div class="row" style="gap:8px;margin-bottom:12px;flex-wrap:wrap">
+                <span class="pill pill--mute" id="sceneRole">你：学生　对方：同学</span>
+                <span class="t-xs t-faint">关键词支架</span>
+                <span class="row" style="gap:5px" id="sceneKw"></span>
+              </div>
+
+              <div class="dialogue" id="dialogue"></div>
+
+              <div class="hr" style="margin:18px 0"></div>
+
+              <div class="row row--wrap" style="gap:12px">
+                <button class="rec" data-rec data-max="60">
+                  <span class="rec__dot"></span>
+                  <span class="rec__label">按住应答</span>
+                </button>
+                <button class="btn btn--sm" id="againBtn">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"
+                       stroke-linecap="round" stroke-linejoin="round"><path d="M20 9a8 8 0 0 0-13.7-3.7L4 7.5"/>
+                    <path d="M4 15a8 8 0 0 0 13.7 3.7L20 16.5"/><path d="M4 4v3.5h3.5M20 20v-3.5h-3.5"/></svg>
+                  让对方再说一遍
+                </button>
+                <span class="spacer"></span>
+                <div class="row" style="gap:8px">
+                  <span class="t-xs t-faint">结束后自评</span>
+                  <div class="stars" data-stars id="stars"></div>
+                </div>
+              </div>
+            </div>
+
+            <aside class="stack-m">
+              <div class="card" style="padding:14px">
+                <div class="t-xs t-faint" style="margin-bottom:8px">任务要求</div>
+                <ul class="stack-xs t-s t-dim" style="line-height:1.85">
+                  <li>· 全部用自己的话，不照读关键词</li>
+                  <li>· 至少完成 3 轮对话</li>
+                  <li>· 录音最长 60 秒</li>
+                  <li>· 每轮都要开口，不能只点头</li>
+                </ul>
+              </div>
+
+              <div class="card" style="padding:14px">
+                <div class="t-xs t-faint" style="margin-bottom:8px">提交后</div>
+                <div class="row" style="gap:8px;margin-bottom:8px">
+                  <span class="pill pill--gold">+40 积分</span>
+                  <span class="pill pill--coral">开口达人</span>
+                </div>
+                <p class="t-xs t-dim" style="line-height:1.7">
+                  录音上传后进入教师批阅队列，教师可标注偏误并写评语，你在任务页与学习首页都能看到。
+                </p>
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        <div class="panel__foot">
+          <span class="t-xs t-faint">录音仅用于课堂练习</span>
+          <span class="spacer"></span>
+          <button class="btn btn--ghost btn--sm" id="resetBtn">重新开始</button>
+          <button class="btn btn--primary" id="submitScene" data-magnet="3">提交录音</button>
+        </div>
+      </section>
+
+      <!-- 看图口述 -->
+      <section class="panel" data-reveal style="--d:.1s;margin-top:16px">
+        <div class="panel__head">
+          <div class="panel__title">看图口述</div>
+          <span class="spacer"></span>
+          <span class="pill pill--mute">约 2 分钟</span>
+        </div>
+        <div class="panel__body">
+          <div class="row" style="gap:16px;align-items:center;flex-wrap:wrap">
+            <div style="width:132px;height:96px;border-radius:14px;flex:none;
+                 background:linear-gradient(140deg,#dcc9ab,#a8c9bf);display:grid;place-items:center;
+                 color:#3c4a52;font-size:12px">任务卡图片</div>
+            <div style="flex:1;min-width:220px">
+              <div class="t-s t-bold" id="pictureTitle">介绍你画过的一幅画</div>
+              <p class="t-xs t-dim" style="margin-top:6px;line-height:1.7">
+                准备 10 秒后连续说 30–60 秒，中途系统不打断、不提示。判定看时长与信息点覆盖数。
+              </p>
+            </div>
+            <button class="rec" data-rec data-max="60">
+              <span class="rec__dot"></span>
+              <span class="rec__label">开始口述</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer id="foot"></footer>
+  </div>
+</div>
+
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/shell.js?v=6"></script>
+<script src="../assets/js/motion.js"></script>
+<script src="../assets/js/ui.js?v=6"></script>
+<script src="../assets/js/i18n.js"></script>
+<script>
+APP.boot(function () {
+  const D = APP.data;
+  const course = APP.course.get();
+  let C = APP.course.content(course) || {};
+  C.social = C.social || {};
+  const social = Object.assign({
+    icon: '💬',
+    name: '情景交际',
+    goal: '用本课关键词完成一次交流',
+    role: '你：学生　对方：同学',
+    kw: [],
+    turns: [],
+    picture: { title: '看图口述', meta: '' }
+  }, C.social);
+  social.kw = social.kw || [];
+  social.picture = social.picture || { title: '看图口述', meta: '' };
+  social.turns = social.turns || [];
+  if (!social.turns.length) {
+    social.turns = [
+      { who: 'other', text: '请用本课学到的词语，说说你的想法或经历。' },
+      { who: 'me', hold: true }
+    ];
+  }
+  APP.course.setCurrent(course.id);
+  document.body.dataset.page = course.name;
+  document.body.dataset.sub = '情景交际';
+  const mapHref = APP.course.href('map.html', course.id);
+
+  document.getElementById('backMap').href = mapHref;
+  document.getElementById('lessonLink').href = APP.course.href('lesson.html', course.id, 'social');
+  document.getElementById('sceneIcon').textContent = social.icon;
+  document.getElementById('sceneName').textContent = social.name;
+  document.getElementById('sceneGoal').textContent = social.goal;
+  document.getElementById('sceneRole').textContent = social.role;
+  document.getElementById('sceneKw').innerHTML = social.kw.map(function (k) {
+    return `<span class="pill pill--sage" style="height:20px;font-size:10.5px">${k}</span>`;
+  }).join('');
+  document.getElementById('pictureTitle').textContent = social.picture.title;
+
+  let mode = 'ai';
+
+  /* ---- 本课口语安排（按本课六个任务生成）---- */
+  document.getElementById('plan-track').innerHTML = D.sections.map(function (s, i) {
+    const done = APP.progress.task(course.id, s.key).done;
+    return `
+      <div class="card" style="padding:14px;display:flex;flex-direction:column;gap:8px">
+        <div class="row" style="gap:8px">
+          <span class="pill pill--mute" style="height:20px;font-size:10.5px">0${i + 1}</span>
+          <span class="t-s t-bold">${s.name}</span>
+          ${done ? '<span class="spacer"></span><span class="pill pill--teal" style="height:19px;font-size:10px">已完成</span>' : ''}
+        </div>
+        <div class="t-xs" style="color:var(--teal-2)">${s.spoken}</div>
+        <div class="t-xs t-dim" style="line-height:1.6">${s.tasks.join(' · ')}</div>
+        <div class="t-xs t-faint" style="margin-top:auto">约 ${s.minutes} 分钟</div>
+      </div>`;
+  }).join('');
+
+  /* ---- 对话 ---- */
+  const turns = social.turns;
+
+  function render() {
+    document.getElementById('dialogue').innerHTML = turns.map(function (t) {
+      if (t.who === 'other') {
+        return `<div class="turn">
+            <div class="avatar avatar--blue avatar--s">对</div>
+            <div>
+              <div class="turn__bubble">${t.text}</div>
+              <div class="turn__meta">${mode === 'ai' ? '系统角色 · 人机对话' : '搭档同学 · 双人任务'}</div>
+            </div>
+          </div>`;
+      }
+      if (t.hold) {
+        return `<div class="turn turn--me">
+            <div>
+              <div class="turn__bubble" style="background:rgba(255,255,255,.4);border:1px dashed var(--line-strong);
+                   color:var(--ink-3);display:flex;align-items:center;gap:8px">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"
+                     stroke-linecap="round"><path d="M12 3.5a2.8 2.8 0 0 1 2.8 2.8v5.2a2.8 2.8 0 0 1-5.6 0V6.3A2.8 2.8 0 0 1 12 3.5z"/>
+                  <path d="M6 11.2a6 6 0 0 0 12 0M12 17.2V20M9 20h6"/></svg>
+                轮到你了 —— 按住下面的按钮回答
+              </div>
+              <div class="turn__meta">你的回合 · 至少三轮</div>
+            </div>
+          </div>`;
+      }
+      return `<div class="turn turn--me">
+          <div>
+            <div class="turn__bubble">${t.text}</div>
+            <div class="turn__meta">你</div>
+          </div>
+        </div>`;
+    }).join('');
+
+    APP.$$('.turn').forEach(function (el, i) {
+      el.style.opacity = 0;
+      el.style.transform = 'translateY(8px)';
+      setTimeout(function () {
+        el.style.transition = 'opacity .45s cubic-bezier(.22,1,.36,1), transform .45s cubic-bezier(.22,1,.36,1)';
+        el.style.opacity = 1;
+        el.style.transform = 'none';
+      }, 60 + i * 90);
+    });
+  }
+
+  render();
+
+  /* ---- 模式切换 ---- */
+  document.getElementById('modeSeg').addEventListener('click', function (e) {
+    const b = e.target.closest('[data-mode]');
+    if (!b) return;
+    mode = b.dataset.mode;
+    render();
+    APP.ui.toast(mode === 'ai' ? '已切换到人机对话模式' : '已切换到双人课堂任务', { icon: 'users' });
+  });
+
+  /* ---- 对方再说一遍 ---- */
+  document.getElementById('againBtn').addEventListener('click', function () {
+    const bubbles = APP.$$('#dialogue .turn:not(.turn--me) .turn__bubble');
+    if (!bubbles.length) return;
+    const last = bubbles[bubbles.length - 1];
+    last.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.03)' }, { transform: 'scale(1)' }],
+                 { duration: 420, easing: 'ease-out' });
+    APP.ui.toast('已重新播放对方的话语', { icon: 'repeat', duration: 1600 });
+  });
+
+  /* ---- 星级 ---- */
+  document.getElementById('stars').innerHTML = [1, 2, 3, 4, 5].map(function () {
+    return `<button class="star" aria-label="评分">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+        <path d="m12 3.6 2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 17l-5.3 2.8 1.1-5.9L3.5 9.8l5.9-.8z"/></svg>
+    </button>`;
+  }).join('');
+
+  /* ---- 提交：录音 + 星级自评 都完成才算达标 ---- */
+  document.getElementById('submitScene').addEventListener('click', function () {
+    const starred = Number(document.getElementById('stars').dataset.value || 0);
+    const recs = APP.$$('[data-rec]');
+    const rec = recs[0];
+    const recorded = rec && rec.classList.contains('rec--done');
+    const missing = [];
+    if (!recorded) missing.push('至少提交 1 段应答录音');
+    if (!starred) missing.push('结束后的星级自评');
+
+    if (missing.length) {
+      APP.ui.showModal({
+        title: '还没全部达标',
+        sub: 'TASK 06 CHECK',
+        icon: 'mic',
+        iconKind: 'coral',
+        size: 'narrow',
+        body: `<div class="check">
+            ${missing.map(function (m) {
+              return `<div class="check__item is-miss">
+                <span class="check__box"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></span>
+                <span class="check__text">${m}</span>
+              </div>`;
+            }).join('')}
+          </div>
+          <p class="t-xs t-faint" style="margin-top:10px">建议把三轮对话都答完，再点提交。</p>`,
+        actions: [{ label: '继续练习', kind: 'primary' }]
+      });
+      return;
+    }
+
+    APP.progress.setItem(course.id, 'social', 'record', true);
+    APP.progress.setStars(course.id, 'social', starred);
+    APP.progress.setDone(course.id, 'social', true);
+    if (APP.ui.uploadRecording && rec) {
+      APP.ui.uploadRecording(rec).catch(function () {
+        APP.ui.toast('录音上传失败，请检查网络后到任务页重新保存', { icon: 'warn' });
+      });
+    }
+    APP.motion.confetti(90);
+    APP.ui.showModal({
+      title: '任务提交成功',
+      sub: 'TASK 06 SUBMITTED · 等待王老师批阅',
+      icon: 'check',
+      iconKind: 'gold',
+      body: `
+        <div class="row row--wrap" style="gap:8px;margin-bottom:14px">
+          <span class="pill pill--gold">+40 积分</span>
+          <span class="pill pill--coral">解锁「开口达人」</span>
+          <span class="pill pill--sage">角色对话</span>
+          <span class="pill pill--teal">自评 ${starred} 星</span>
+        </div>
+        <p class="t-s t-dim" style="line-height:1.8">
+          录音已上传，等待教师批阅；教师写好评语后，你可以在本课任务页查看。
+        </p>`,
+      actions: [
+        { label: '返回单元地图', kind: 'ghost', onClick: function () { location.href = mapHref; } },
+        { label: '去专项纠偏', kind: 'primary', onClick: function () { location.href = 'workshop.html'; } }
+      ]
+    });
+  });
+
+  /* ---- 重新开始 ---- */
+  document.getElementById('resetBtn').addEventListener('click', function () {
+    APP.$$('[data-rec]').forEach(function (rec) {
+      rec.classList.remove('rec--done');
+      const l = rec.querySelector('.rec__label');
+      if (l) l.textContent = '按住应答';
+    });
+    document.getElementById('stars').dataset.value = 0;
+    APP.$$('#stars .star').forEach(function (s) { s.classList.remove('is-on'); });
+    render();
+    APP.ui.toast('已重置本轮对话', { icon: 'refresh', duration: 1600 });
+  });
+});
+</script>
+<script src="../assets/js/sync-progress.js?v=4"></script>
+</body>
+</html>
